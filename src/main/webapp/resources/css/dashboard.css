@@ -1,0 +1,51 @@
+/* F11 — Tableau de bord : cartes d'indicateurs */
+.kpi-sous-titre {
+    color: #6b7280;
+    margin-top: -0.5rem;
+}
+
+.kpi-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 2rem;
+}
+
+.kpi-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.25rem;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #9ca3af;
+    border-radius: 6px;
+    color: #1f2937;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease;
+}
+
+.kpi-carte:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.kpi-valeur {
+    font-size: 1.6rem;
+    font-weight: 600;
+}
+
+.kpi-unite {
+    font-size: 0.9rem;
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.kpi-libelle {
+    font-size: 0.9rem;
+    color: #4b5563;
+}
+
+.kpi-info      { border-left-color: #3b82f6; }
+.kpi-a-traiter { border-left-color: #f59e0b; }
+.kpi-succes    { border-left-color: #10b981; }
+.kpi-alerte    { border-left-color: #ef4444; }
