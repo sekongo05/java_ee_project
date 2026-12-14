@@ -46,7 +46,7 @@ public class PdfExportService {
             Font normalFont = FontFactory.getFont(FontFactory.HELVETICA, 10, Color.DARK_GRAY);
             Font boldFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10, Color.BLACK);
 
-            Paragraph titre = new Paragraph("BON DE COMMANDE OFFICIEL", titreFont);
+            Paragraph titre = new Paragraph("NOVABUY — BON DE COMMANDE OFFICIEL", titreFont);
             titre.setAlignment(Element.ALIGN_CENTER);
             titre.setSpacingAfter(4);
             document.add(titre);

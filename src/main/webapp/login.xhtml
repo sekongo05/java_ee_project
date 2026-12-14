@@ -3,25 +3,44 @@
       xmlns:h="jakarta.faces.html"
       xmlns:p="http://primefaces.org/ui">
 <h:head>
-    <title>Connexion — Mini-ERP Achats</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Connexion — NovaBuy</title>
     <h:outputStylesheet library="css" name="app.css"/>
 </h:head>
-<h:body>
-    <div style="max-width: 400px; margin: 5rem auto;">
-        <p:panel header="Connexion Mini-ERP Achats">
+<h:body styleClass="login-body">
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-brand-row">
+                <h:graphicImage library="images" name="novabuy-logo.svg" alt="NovaBuy" styleClass="app-logo-img"/>
+                <span class="login-brand-name">NovaBuy</span>
+                <span class="login-brand-tag">Gestion des Achats</span>
+            </div>
+
+            <div class="login-header">
+                <h1>Connexion</h1>
+                <p>Accédez à votre espace avec votre compte professionnel.</p>
+            </div>
+
             <h:form>
                 <p:messages showDetail="false" closable="true"/>
-                <div style="margin-bottom: 1rem;">
-                    <p:outputLabel for="email" value="Email"/>
-                    <p:inputText id="email" value="#{sessionController.email}" required="true" style="width: 100%;"/>
+                <div class="login-field">
+                    <p:outputLabel for="email" value="E-mail"/>
+                    <p:inputText id="email" value="#{sessionController.email}" required="true"
+                                 placeholder="nom@entreprise.local"/>
                 </div>
-                <div style="margin-bottom: 1rem;">
+                <div class="login-field">
                     <p:outputLabel for="mdp" value="Mot de passe"/>
-                    <p:password id="mdp" value="#{sessionController.motDePasse}" required="true" style="width: 100%;"/>
+                    <p:password id="mdp" value="#{sessionController.motDePasse}" required="true"
+                                toggleMask="true" feedback="false"/>
                 </div>
-                <p:commandButton value="Se connecter" action="#{sessionController.seConnecter}" ajax="false" style="width: 100%;"/>
+                <p:commandButton value="Se connecter" icon="pi pi-sign-in"
+                                 action="#{sessionController.seConnecter}" ajax="false"
+                                 styleClass="login-submit-btn"/>
             </h:form>
-        </p:panel>
+        </div>
+        <div class="login-footer-note">
+            NovaBuy • Direction des Achats &amp; Finance
+        </div>
     </div>
 </h:body>
 </html>

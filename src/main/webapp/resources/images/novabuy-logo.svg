@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="NovaBuy Logo">
+  <defs>
+    <linearGradient id="nbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="nbAccent" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#nbGrad)"/>
+  <path d="M18 44V20h6.5l13 15.5V20H44v24h-6.5l-13-15.5V44H18z" fill="#ffffff"/>
+  <path d="M40 16l8 8-3.2 3.2-4.8-4.8-4.8 4.8L32 24l8-8z" fill="url(#nbAccent)"/>
+</svg>

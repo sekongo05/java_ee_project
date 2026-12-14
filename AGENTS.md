@@ -112,3 +112,4 @@ Tout assistant IA (Claude, Gemini, GPT/Codex, Copilot) doit consulter le `SKILL.
 - **Revue de code & audit sécurité (OWASP / Jakarta EE) :** `.agent/skills/security-and-code-review/SKILL.md`
 - **Vérifier Docker & déploiement WildFly 35 :** `.agent/skills/docker-and-deployment-check/SKILL.md`
 - **Workflow Git & Pull Request :** `.agent/skills/git-pr-workflow/SKILL.md`
+- **Design UI professionnel & moderne (JSF / PrimeFaces) :** `.agent/skills/modern-ui-design/SKILL.md`

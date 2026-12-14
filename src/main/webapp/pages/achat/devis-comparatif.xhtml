@@ -68,7 +68,7 @@
                     <p:datePicker id="validite" value="#{devisController.nouveauDevis.dateValidite}" pattern="yyyy-MM-dd" />
                 </p:panelGrid>
 
-                <p:panelGrid columns="5" layout="flex" style="margin-bottom: 12px;">
+                <p:panelGrid columns="6" layout="flex" style="margin-bottom: 12px;">
                     <p:selectOneMenu value="#{devisController.nouvelleLigne.articleId}">
                         <f:selectItem itemLabel="-- Article --" itemValue="#{null}" />
                         <f:selectItems value="#{devisController.articles}" var="a"

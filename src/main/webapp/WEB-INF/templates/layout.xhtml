@@ -4,42 +4,119 @@
       xmlns:ui="jakarta.faces.facelets"
       xmlns:p="http://primefaces.org/ui">
 <h:head>
-    <title><ui:insert name="title">Mini-ERP Achats</ui:insert></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title><ui:insert name="title">NovaBuy — ERP Achats</ui:insert></title>
     <h:outputStylesheet library="css" name="app.css"/>
 </h:head>
 <h:body>
     <header class="app-header">
-        <strong>Mini-ERP Achats &amp; Fournisseurs (P2P)</strong>
-        <h:form rendered="#{sessionController.connecte}">
-            <span>#{sessionController.utilisateurConnecte.nom} (#{sessionController.utilisateurConnecte.role})</span>
-            <p:commandButton value="Déconnexion" action="#{sessionController.seDeconnecter}" ajax="false" style="margin-left: 1rem;"/>
+        <div class="app-header-left">
+            <button type="button" id="sidebarToggle" class="sidebar-toggle-btn"
+                    title="Réduire / Déplier le menu" aria-label="Basculer le menu">
+                <i class="pi pi-bars"/>
+            </button>
+            <h:link outcome="/dashboard" styleClass="app-brand">
+                <h:graphicImage library="images" name="novabuy-logo.svg" alt="NovaBuy" styleClass="app-logo-img"/>
+                <span>NovaBuy</span>
+                <span class="app-brand-sep"/>
+                <span class="app-brand-sub">Procure-to-Pay</span>
+            </h:link>
+        </div>
+        <h:form rendered="#{sessionController.connecte}" styleClass="app-user-bar">
+            <div class="app-user-badge" title="#{sessionController.utilisateurConnecte.nom}">
+                <span class="app-user-avatar"><i class="pi pi-user"/></span>
+                <span class="app-user-meta">
+                    <span class="app-user-name">#{sessionController.utilisateurConnecte.nom}</span>
+                    <span class="app-user-role">#{sessionController.utilisateurConnecte.role}</span>
+                </span>
+            </div>
+            <p:commandButton icon="pi pi-sign-out" title="Déconnexion"
+                             action="#{sessionController.seDeconnecter}" ajax="false"
+                             styleClass="app-logout-btn"/>
         </h:form>
     </header>
 
     <div class="app-container">
         <nav class="app-sidebar">
-            <h:link outcome="/dashboard" value="Tableau de bord"/>
-            <h:link outcome="/pages/achat/demandes" value="Demandes d'achat"/>
-            <h:link outcome="/pages/validation/a-valider" value="File À Valider"/>
-            <h:link outcome="/pages/achat/devis-comparatif" value="Devis &amp; Comparatif"/>
-            <h:link outcome="/pages/achat/commandes" value="Bons de commande"/>
-            <h:link outcome="/pages/logistique/receptions" value="Réceptions"/>
-            <h:link outcome="/pages/finance/factures" value="Factures &amp; Règlements"/>
-            <h:link outcome="/pages/referentiel/fournisseurs" value="Fournisseurs"
-                    rendered="#{sessionController.peutGererReferentiel}"/>
-            <h:link outcome="/pages/referentiel/articles" value="Articles"
-                    rendered="#{sessionController.peutGererReferentiel}"/>
-            <h:link outcome="/pages/admin/utilisateurs" value="Utilisateurs"
-                    rendered="#{sessionController.administrateur}"/>
-            <h:link outcome="/pages/admin/seuils" value="Seuils de validation"
-                    rendered="#{sessionController.administrateur}"/>
-            <h:link outcome="/pages/admin/audit" value="Journal d'audit"/>
+            <div class="nav-section">Pilotage</div>
+            <h:link outcome="/dashboard" title="Tableau de bord">
+                <i class="pi pi-home"/><span>Tableau de bord</span>
+            </h:link>
+            <h:link outcome="/pages/validation/a-valider" title="File À Valider">
+                <i class="pi pi-check-square"/><span>File À Valider</span>
+            </h:link>
+
+            <div class="nav-section">Cycle Achats (P2P)</div>
+            <h:link outcome="/pages/achat/demandes" title="Demandes d'achat">
+                <i class="pi pi-file-edit"/><span>Demandes d'achat</span>
+            </h:link>
+            <h:link outcome="/pages/achat/devis-comparatif" title="Devis &amp; Comparatif">
+                <i class="pi pi-sliders-h"/><span>Devis &amp; Comparatif</span>
+            </h:link>
+            <h:link outcome="/pages/achat/commandes" title="Bons de commande">
+                <i class="pi pi-shopping-cart"/><span>Bons de commande</span>
+            </h:link>
+            <h:link outcome="/pages/logistique/receptions" title="Réceptions">
+                <i class="pi pi-truck"/><span>Réceptions</span>
+            </h:link>
+            <h:link outcome="/pages/finance/factures" title="Factures &amp; Règlements">
+                <i class="pi pi-wallet"/><span>Factures &amp; Règlements</span>
+            </h:link>
+
+            <h:panelGroup rendered="#{sessionController.peutGererReferentiel}">
+                <div class="nav-section">Référentiel</div>
+                <h:link outcome="/pages/referentiel/fournisseurs" title="Fournisseurs">
+                    <i class="pi pi-building"/><span>Fournisseurs</span>
+                </h:link>
+                <h:link outcome="/pages/referentiel/articles" title="Articles">
+                    <i class="pi pi-box"/><span>Articles</span>
+                </h:link>
+            </h:panelGroup>
+
+            <div class="nav-section">Administration</div>
+            <h:link outcome="/pages/admin/utilisateurs" rendered="#{sessionController.administrateur}" title="Utilisateurs">
+                <i class="pi pi-users"/><span>Utilisateurs</span>
+            </h:link>
+            <h:link outcome="/pages/admin/seuils" rendered="#{sessionController.administrateur}" title="Seuils de validation">
+                <i class="pi pi-shield"/><span>Seuils de validation</span>
+            </h:link>
+            <h:link outcome="/pages/admin/audit" title="Journal d'audit">
+                <i class="pi pi-history"/><span>Journal d'audit</span>
+            </h:link>
         </nav>
 
-        <main class="app-content">
-            <p:messages id="globalMessages" showDetail="true" closable="true"/>
-            <ui:insert name="content"/>
-        </main>
+        <div class="app-main-wrap">
+            <main class="app-content">
+                <p:messages id="globalMessages" showDetail="true" closable="true"/>
+                <ui:insert name="content"/>
+            </main>
+            <footer class="app-footer">
+                NovaBuy — Gestion des Achats
+            </footer>
+        </div>
     </div>
+    <script>
+        (function () {
+            var key = 'novabuy_sidebar_collapsed';
+            if (localStorage.getItem(key) === '1') {
+                document.body.classList.add('sidebar-collapsed');
+            }
+            var toggle = document.getElementById('sidebarToggle');
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    var collapsed = document.body.classList.toggle('sidebar-collapsed');
+                    localStorage.setItem(key, collapsed ? '1' : '0');
+                });
+            }
+            var path = window.location.pathname;
+            var links = document.querySelectorAll('.app-sidebar a');
+            for (var i = 0; i &lt; links.length; i++) {
+                var href = links[i].getAttribute('href');
+                if (href &amp;&amp; path.indexOf(href.split('?')[0]) !== -1) {
+                    links[i].classList.add('active');
+                }
+            }
+        })();
+    </script>
 </h:body>
 </html>

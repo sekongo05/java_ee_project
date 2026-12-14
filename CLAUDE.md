@@ -10,3 +10,4 @@ Lire et respecter intégralement [AGENTS.md](./AGENTS.md) à la racine du dépô
   - Revue de code & audit sécurité OWASP : `.agent/skills/security-and-code-review/SKILL.md`
   - Vérifier Docker (WildFly 35 + PostgreSQL 16) : `.agent/skills/docker-and-deployment-check/SKILL.md`
   - Workflow Git & Pull Request : `.agent/skills/git-pr-workflow/SKILL.md`
+  - Design UI professionnel & moderne (JSF / PrimeFaces) : `.agent/skills/modern-ui-design/SKILL.md`

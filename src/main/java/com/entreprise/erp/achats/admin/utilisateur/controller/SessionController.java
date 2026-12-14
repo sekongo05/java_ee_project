@@ -61,6 +61,10 @@ public class SessionController implements Serializable {
         return hasRole(Role.ADMINISTRATEUR);
     }
 
+    public boolean isPeutGererReferentiel() {
+        return peutGererReferentiel();
+    }
+
     public boolean peutGererReferentiel() {
         return hasRole(Role.ADMINISTRATEUR) || hasRole(Role.ACHETEUR);
     }

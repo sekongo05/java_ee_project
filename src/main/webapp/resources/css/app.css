@@ -1,45 +1,589 @@
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    margin: 0;
-    background-color: #f4f6f9;
-    color: #1f2937;
+/* Mini-ERP Achats & Fournisseurs — Design System */
+:root {
+    --erp-primary: #1d4ed8;
+    --erp-primary-dark: #1e3a8a;
+    --erp-slate-900: #0f172a;
+    --erp-slate-700: #334155;
+    --erp-slate-500: #64748b;
+    --erp-border: #e2e8f0;
+    --erp-bg: #f1f5f9;
+    --erp-card: #ffffff;
 }
 
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    background-color: var(--erp-bg);
+    color: var(--erp-slate-900);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Header fixe épuré (style SaaS moderne) */
 .app-header {
-    background-color: #1e3a5f;
-    color: #ffffff;
-    padding: 1rem 1.5rem;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--erp-slate-900);
+    height: 60px;
+    padding: 0 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    border-bottom: 1px solid var(--erp-border);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
 }
 
-.app-container {
+.app-header-left {
     display: flex;
-    min-height: calc(100vh - 64px);
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.sidebar-toggle-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--erp-slate-700);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-toggle-btn:hover {
+    background: #f1f5f9;
+    color: var(--erp-slate-900);
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--erp-slate-900);
+    text-decoration: none;
+}
+
+.app-brand-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--erp-border);
+    margin: 0 0.25rem;
+}
+
+.app-brand-sub {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--erp-slate-500);
+}
+
+.app-logo-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: block;
+}
+
+.login-logo-img {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 0.75rem;
+}
+
+.app-user-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.app-header-action {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--erp-slate-700);
+    text-decoration: none;
+    border: 1px solid var(--erp-border);
+    background: #ffffff;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.app-header-action:hover {
+    background: #eff6ff;
+    color: var(--erp-primary);
+    border-color: #bfdbfe;
+}
+
+.app-user-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0.5rem 0.2rem 0.25rem;
+    border-radius: 8px;
+}
+
+.app-user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: var(--erp-primary-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.app-user-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    max-width: 135px;
+}
+
+.app-user-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--erp-slate-900);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.app-user-role {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--erp-slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+body .app-logout-btn.ui-button {
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: var(--erp-slate-700) !important;
+    border: 1px solid var(--erp-border) !important;
+    box-shadow: none !important;
+}
+
+body .app-logout-btn.ui-button:hover {
+    background: #fef2f2 !important;
+    color: #dc2626 !important;
+    border-color: #fecaca !important;
+}
+
+/* Layout & Sidebar fixe et réductible */
+.app-container {
+    margin-top: 60px;
+    min-height: calc(100vh - 60px);
+    display: flex;
 }
 
 .app-sidebar {
-    width: 240px;
-    background-color: #ffffff;
-    border-right: 1px solid #e5e7eb;
-    padding: 1rem;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    bottom: 0;
+    width: 248px;
+    background-color: var(--erp-card);
+    border-right: 1px solid var(--erp-border);
+    padding: 0.85rem 0.65rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 150;
+    transition: width 0.2s ease, padding 0.2s ease;
+}
+
+.app-main-wrap {
+    flex: 1;
+    margin-left: 248px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: calc(100vh - 60px);
+    transition: margin-left 0.2s ease;
+}
+
+body.sidebar-collapsed .app-sidebar {
+    width: 66px;
+    padding: 0.85rem 0.45rem;
+}
+
+body.sidebar-collapsed .app-main-wrap {
+    margin-left: 66px;
+}
+
+body.sidebar-collapsed .app-sidebar .nav-section {
+    display: none;
+}
+
+body.sidebar-collapsed .app-sidebar a {
+    justify-content: center;
+    padding: 0.65rem 0;
+}
+
+body.sidebar-collapsed .app-sidebar a span {
+    display: none;
+}
+
+body.sidebar-collapsed .app-sidebar a i {
+    font-size: 1.1rem;
+    width: auto;
+}
+
+.nav-section {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--erp-slate-500);
+    padding: 0.75rem 0.75rem 0.35rem;
 }
 
 .app-sidebar a {
-    display: block;
-    padding: 0.5rem 0.75rem;
-    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 0.75rem;
+    color: var(--erp-slate-700);
     text-decoration: none;
-    border-radius: 4px;
-    margin-bottom: 0.25rem;
+    border-radius: 6px;
+    margin-bottom: 0.2rem;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.app-sidebar a i {
+    font-size: 0.95rem;
+    color: var(--erp-slate-500);
+    width: 1.1rem;
+    text-align: center;
 }
 
 .app-sidebar a:hover {
-    background-color: #eef2ff;
+    background-color: #eff6ff;
+    color: var(--erp-primary);
 }
 
+.app-sidebar a:hover i {
+    color: var(--erp-primary);
+}
+
+.app-sidebar a.active {
+    background-color: #dbeafe;
+    color: var(--erp-primary-dark);
+    font-weight: 600;
+}
+
+.app-sidebar a.active i {
+    color: var(--erp-primary-dark);
+}
+
+/* Main Content */
 .app-content {
     flex: 1;
+    padding: 1.5rem 2rem;
+    max-width: 1400px;
+}
+
+.app-content h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--erp-slate-900);
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--erp-border);
+}
+
+/* PrimeFaces Enhancements */
+body .ui-panel {
+    border-radius: 8px;
+    border: 1px solid var(--erp-border);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    margin-bottom: 1.25rem;
+}
+
+body .ui-panel .ui-panel-titlebar {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--erp-border);
+    font-weight: 600;
+    color: var(--erp-slate-900);
+    padding: 0.75rem 1rem;
+    border-radius: 8px 8px 0 0;
+}
+
+body .ui-datatable {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+body .ui-datatable thead th {
+    background: #f8fafc !important;
+    color: var(--erp-slate-700) !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem;
+    border-color: var(--erp-border) !important;
+    padding: 0.7rem 0.85rem !important;
+}
+
+body .ui-datatable tbody td {
+    border-color: var(--erp-border) !important;
+    padding: 0.65rem 0.85rem !important;
+}
+
+body .ui-datatable tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+body .ui-button {
+    background: var(--erp-primary);
+    border: 1px solid var(--erp-primary);
+    color: #ffffff;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    margin: 0.2rem 0.35rem 0.2rem 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body .ui-button:last-child {
+    margin-right: 0;
+}
+
+body .app-user-bar .ui-button,
+body .login-submit-btn.ui-button {
+    margin: 0;
+}
+
+body .ui-datatable td .ui-button {
+    margin: 0.15rem 0.3rem 0.15rem 0;
+}
+
+body .ui-button:hover {
+    background: var(--erp-primary-dark);
+    border-color: var(--erp-primary-dark);
+}
+
+body .ui-button .ui-button-text {
+    padding: 0.42rem 0.85rem;
+    line-height: 1.25;
+}
+
+body .ui-button.ui-button-text-icon-left .ui-button-text {
+    padding: 0.42rem 0.85rem 0.42rem 2rem;
+}
+
+body .ui-button.ui-button-text-icon-left .ui-icon {
+    left: 0.65rem;
+    font-size: 0.82rem;
+    margin-top: -0.42rem;
+}
+
+body .ui-button.ui-button-icon-only {
+    width: 2rem;
+    height: 2rem;
+}
+
+body .ui-datatable .ui-button {
+    font-size: 0.78rem;
+}
+
+body .ui-datatable .ui-button .ui-button-text {
+    padding: 0.28rem 0.6rem;
+}
+
+body .ui-datatable .ui-button.ui-button-text-icon-left .ui-button-text {
+    padding: 0.28rem 0.6rem 0.28rem 1.7rem;
+}
+
+body .ui-datatable .ui-button.ui-button-text-icon-left .ui-icon {
+    left: 0.5rem;
+    font-size: 0.75rem;
+    margin-top: -0.38rem;
+}
+
+body .ui-button.ui-button-danger {
+    background: #dc2626;
+    border-color: #dc2626;
+}
+
+body .ui-button.ui-button-danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+body .ui-button.ui-button-success {
+    background: #059669;
+    border-color: #059669;
+}
+
+body .ui-button.ui-button-success:hover {
+    background: #047857;
+    border-color: #047857;
+}
+
+body .ui-button.ui-button-outlined {
+    background: transparent;
+}
+
+body .ui-inputfield,
+body .ui-selectonemenu {
+    border-radius: 6px !important;
+    border-color: #cbd5e1 !important;
+}
+
+body .ui-inputfield.ui-state-focus,
+body .ui-selectonemenu.ui-state-focus {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18) !important;
+}
+
+body .ui-messages > div {
+    border-radius: 8px;
+}
+
+.app-footer {
+    margin-top: auto;
+    padding: 0.9rem 2rem;
+    font-size: 0.8rem;
+    color: var(--erp-slate-500);
+    border-top: 1px solid var(--erp-border);
+    background: #ffffff;
+}
+
+/* Login Page */
+.login-body {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8fafc;
+    background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+    background-size: 22px 22px;
     padding: 1.5rem;
+}
+
+.login-wrapper {
+    width: 100%;
+    max-width: 400px;
+}
+
+.login-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 2rem 2rem 1.75rem;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+}
+
+.login-brand-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.login-brand-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--erp-slate-900);
+}
+
+.login-brand-tag {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--erp-slate-500);
+    font-weight: 500;
+}
+
+.login-header {
+    margin-bottom: 1.35rem;
+}
+
+.login-header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--erp-slate-900);
+}
+
+.login-header p {
+    margin: 0.3rem 0 0;
+    font-size: 0.84rem;
+    color: var(--erp-slate-500);
+}
+
+.login-field {
+    margin-bottom: 1rem;
+}
+
+.login-field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-bottom: 0.35rem;
+    color: var(--erp-slate-700);
+}
+
+.login-card .ui-inputfield,
+.login-card .ui-password {
+    width: 100% !important;
+    display: block;
+}
+
+.login-card .ui-password input {
+    width: 100% !important;
+    padding-right: 2.25rem !important;
+}
+
+.login-card .ui-inputfield {
+    height: 40px;
+    padding: 0 0.75rem !important;
+    font-size: 0.9rem;
+}
+
+.login-submit-btn.ui-button {
+    width: 100%;
+    margin-top: 0.35rem;
+}
+
+.login-submit-btn.ui-button .ui-button-text {
+    padding: 0.6rem 1rem !important;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.login-footer-note {
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--erp-slate-500);
+    text-align: center;
 }
