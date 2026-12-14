@@ -1,9 +1,70 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
     <ui:define name="title">Bons de Commande — Mini-ERP Achats</ui:define>
     <ui:define name="content">
-        <h2>Bons de Commande</h2>
-        <!-- TODO (Didia) : Implémenter la liste et les actions sur les BC (F07) -->
+        <h2>Bons de Commande (F07)</h2>
+
+        <h:form id="commandesForm">
+            <p:messages id="messages" showDetail="false" closable="true" />
+
+            <p:panel header="Générer un Bon de Commande depuis un devis retenu" style="margin-bottom: 16px;">
+                <p:panelGrid columns="5" layout="flex">
+                    <p:outputLabel for="devisRetenu" value="Devis retenu :" />
+                    <p:selectOneMenu id="devisRetenu" value="#{commandeController.devisSelectionneId}">
+                        <f:selectItem itemLabel="-- Choisir un devis retenu --" itemValue="#{null}" />
+                        <f:selectItems value="#{commandeController.devisRetenus}" var="d"
+                                       itemLabel="#{d.numero} - #{d.fournisseurNom} (#{d.montantTotal} FCFA)"
+                                       itemValue="#{d.id}" />
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="dateLivraison" value="Livraison prévue :" />
+                    <p:datePicker id="dateLivraison" value="#{commandeController.dateLivraisonPrevue}" pattern="yyyy-MM-dd" />
+
+                    <p:commandButton value="Générer BC" icon="pi pi-plus"
+                                     action="#{commandeController.genererBonCommande}"
+                                     update="commandesForm" />
+                </p:panelGrid>
+            </p:panel>
+
+            <p:dataTable value="#{commandeController.commandes}" var="bc" emptyMessage="Aucun bon de commande.">
+                <p:column headerText="N° BC">
+                    <h:outputText value="#{bc.numero}" style="font-weight: bold;" />
+                </p:column>
+                <p:column headerText="Fournisseur">
+                    <h:outputText value="#{bc.fournisseurNom}" />
+                </p:column>
+                <p:column headerText="Devis">
+                    <h:outputText value="#{bc.devisNumero}" />
+                </p:column>
+                <p:column headerText="Montant Total">
+                    <h:outputText value="#{bc.montantTotal} FCFA" />
+                </p:column>
+                <p:column headerText="Statut">
+                    <p:tag value="#{bc.statut}" severity="info" />
+                </p:column>
+                <p:column headerText="Actions">
+                    <p:button value="Détail" icon="pi pi-eye" outcome="/pages/achat/commande-detail.xhtml"
+                              style="margin-right: 4px;">
+                        <f:param name="id" value="#{bc.id}" />
+                    </p:button>
+                    <p:commandButton value="Soumettre" icon="pi pi-send"
+                                     action="#{commandeController.soumettre(bc.id)}"
+                                     update="commandesForm"
+                                     rendered="#{bc.statut == 'BROUILLON'}"
+                                     style="margin-right: 4px;" />
+                    <p:commandButton value="Envoyer" icon="pi pi-envelope"
+                                     action="#{commandeController.envoyerFournisseur(bc.id)}"
+                                     update="commandesForm"
+                                     rendered="#{bc.statut == 'APPROUVE'}"
+                                     style="margin-right: 4px;" />
+                    <p:commandButton value="PDF" icon="pi pi-file-pdf" ajax="false"
+                                     action="#{commandeController.telechargerPdf(bc.id)}" />
+                </p:column>
+            </p:dataTable>
+        </h:form>
     </ui:define>
 </ui:composition>

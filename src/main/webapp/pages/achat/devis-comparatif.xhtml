@@ -1,9 +1,115 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
-    <ui:define name="title">Comparatif des Devis — Mini-ERP Achats</ui:define>
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+    <ui:define name="title">Devis &amp; Comparatif — Mini-ERP Achats</ui:define>
     <ui:define name="content">
-        <h2>Comparatif des Devis</h2>
-        <!-- TODO (Didia) : Implémenter la saisie et le comparatif des devis (F06) -->
+        <h2>Devis Fournisseurs &amp; Comparatif (F06)</h2>
+
+        <h:form id="devisForm">
+            <p:messages id="messages" showDetail="false" closable="true" />
+
+            <p:panel header="Demande d'Achat validée" style="margin-bottom: 16px;">
+                <p:panelGrid columns="3" layout="flex">
+                    <p:outputLabel for="daSelect" value="Demande d'Achat :" />
+                    <p:selectOneMenu id="daSelect" value="#{devisController.demandeSelectionneeId}">
+                        <f:selectItem itemLabel="-- Choisir une DA validée --" itemValue="#{null}" />
+                        <f:selectItems value="#{devisController.demandesValidees}" var="da"
+                                       itemLabel="#{da.numero} (#{da.montantTotal} FCFA)" itemValue="#{da.id}" />
+                        <p:ajax listener="#{devisController.chargerComparatif}" update="devisForm" />
+                    </p:selectOneMenu>
+                    <h:outputText value="Quota minimum requis : #{devisController.quotaMinimum} devis"
+                                  style="font-weight: bold;" />
+                </p:panelGrid>
+            </p:panel>
+
+            <p:panel header="Comparatif des devis reçus (triés du moins-disant au plus élevé)" style="margin-bottom: 16px;">
+                <p:dataTable value="#{devisController.devisComparatif}" var="d" emptyMessage="Aucun devis pour cette DA.">
+                    <p:column headerText="N° Devis">
+                        <h:outputText value="#{d.numero}" />
+                    </p:column>
+                    <p:column headerText="Fournisseur">
+                        <h:outputText value="#{d.fournisseurNom}" />
+                    </p:column>
+                    <p:column headerText="Validité">
+                        <h:outputText value="#{d.dateValidite}" />
+                    </p:column>
+                    <p:column headerText="Montant Total (FCFA)">
+                        <h:outputText value="#{d.montantTotal} FCFA" style="font-weight: bold;" />
+                        <p:tag value="Moins-disant" severity="success" rendered="#{d.moinsDisant}" style="margin-left: 6px;" />
+                    </p:column>
+                    <p:column headerText="Statut">
+                        <p:tag value="#{d.statut}" severity="#{d.retenu ? 'success' : 'info'}" />
+                    </p:column>
+                    <p:column headerText="Action">
+                        <p:commandButton value="Retenir ce devis" icon="pi pi-check"
+                                         action="#{devisController.retenirDevis(d.id)}"
+                                         update="devisForm"
+                                         rendered="#{not d.retenu}" />
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p:panel header="Enregistrer un nouveau devis fournisseur">
+                <p:panelGrid columns="4" layout="flex" style="margin-bottom: 12px;">
+                    <p:outputLabel for="numDevis" value="N° Devis :" />
+                    <p:inputText id="numDevis" value="#{devisController.nouveauDevis.numero}" placeholder="DEV-2026-001" />
+
+                    <p:outputLabel for="fournisseur" value="Fournisseur actif :" />
+                    <p:selectOneMenu id="fournisseur" value="#{devisController.nouveauDevis.fournisseurId}">
+                        <f:selectItem itemLabel="-- Choisir --" itemValue="#{null}" />
+                        <f:selectItems value="#{devisController.fournisseursActifs}" var="f"
+                                       itemLabel="#{f.raisonSociale}" itemValue="#{f.id}" />
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="validite" value="Date de validité :" />
+                    <p:datePicker id="validite" value="#{devisController.nouveauDevis.dateValidite}" pattern="yyyy-MM-dd" />
+                </p:panelGrid>
+
+                <p:panelGrid columns="5" layout="flex" style="margin-bottom: 12px;">
+                    <p:selectOneMenu value="#{devisController.nouvelleLigne.articleId}">
+                        <f:selectItem itemLabel="-- Article --" itemValue="#{null}" />
+                        <f:selectItems value="#{devisController.articles}" var="a"
+                                       itemLabel="#{a.reference} - #{a.designation}" itemValue="#{a.id}" />
+                    </p:selectOneMenu>
+                    <p:inputNumber value="#{devisController.nouvelleLigne.quantite}" decimalPlaces="0" minValue="1" placeholder="Qté" />
+                    <p:inputNumber value="#{devisController.nouvelleLigne.prixUnitaire}" decimalPlaces="2" minValue="0" placeholder="Prix unitaire" />
+                    <p:inputNumber value="#{devisController.nouvelleLigne.tva}" decimalPlaces="2" minValue="0" placeholder="TVA %" />
+                    <p:commandButton value="Ajouter ligne" icon="pi pi-plus"
+                                     action="#{devisController.ajouterLigne}" update="devisForm" process="@this,devisForm" />
+                </p:panelGrid>
+
+                <p:dataTable value="#{devisController.nouveauDevis.lignes}" var="l" rowIndexVar="idx"
+                             emptyMessage="Aucune ligne ajoutée." style="margin-bottom: 12px;">
+                    <p:column headerText="Article">
+                        <h:outputText value="#{l.articleReference} - #{l.articleDesignation}" />
+                    </p:column>
+                    <p:column headerText="Quantité">
+                        <h:outputText value="#{l.quantite}" />
+                    </p:column>
+                    <p:column headerText="Prix unitaire">
+                        <h:outputText value="#{l.prixUnitaire} FCFA" />
+                    </p:column>
+                    <p:column headerText="TVA (%)">
+                        <h:outputText value="#{l.tva} %" />
+                    </p:column>
+                    <p:column headerText="Sous-total TTC">
+                        <h:outputText value="#{l.sousTotalTTC} FCFA" />
+                    </p:column>
+                    <p:column headerText="Supprimer">
+                        <p:commandButton icon="pi pi-trash" styleClass="ui-button-danger"
+                                         action="#{devisController.supprimerLigne(idx)}" update="devisForm" process="@this" />
+                    </p:column>
+                </p:dataTable>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h:outputText value="Total TTC estimé : #{devisController.totalNouveauDevis} FCFA" style="font-weight: bold;" />
+                    <p:commandButton value="Enregistrer le devis" icon="pi pi-save"
+                                     action="#{devisController.enregistrerDevis}" update="devisForm" />
+                </div>
+            </p:panel>
+        </h:form>
     </ui:define>
 </ui:composition>

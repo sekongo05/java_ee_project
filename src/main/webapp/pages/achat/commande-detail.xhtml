@@ -1,9 +1,64 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+    <f:metadata>
+        <f:viewParam name="id" value="#{commandeController.commandeIdParam}" />
+        <f:viewAction action="#{commandeController.chargerDetail}" />
+    </f:metadata>
+
     <ui:define name="title">Détail Bon de Commande — Mini-ERP Achats</ui:define>
     <ui:define name="content">
-        <h2>Détail du Bon de Commande</h2>
-        <!-- TODO (Didia) : Implémenter le détail du BC et le bouton d'export PDF (F07) -->
+        <h2>Détail Bon de Commande</h2>
+
+        <h:form id="detailBcForm">
+            <p:messages id="messages" showDetail="false" closable="true" />
+
+            <p:panel rendered="#{commandeController.commandeSelectionnee != null}"
+                     header="BC #{commandeController.commandeSelectionnee.numero}">
+                <p:panelGrid columns="2" layout="flex" style="margin-bottom: 14px;">
+                    <h:outputText value="Fournisseur :" style="font-weight: bold;" />
+                    <h:outputText value="#{commandeController.commandeSelectionnee.fournisseurNom}" />
+
+                    <h:outputText value="Devis associé :" style="font-weight: bold;" />
+                    <h:outputText value="#{commandeController.commandeSelectionnee.devisNumero}" />
+
+                    <h:outputText value="Livraison prévue :" style="font-weight: bold;" />
+                    <h:outputText value="#{commandeController.commandeSelectionnee.dateLivraisonPrevue}" />
+
+                    <h:outputText value="Statut :" style="font-weight: bold;" />
+                    <p:tag value="#{commandeController.commandeSelectionnee.statut}" severity="info" />
+
+                    <h:outputText value="Montant Total TTC :" style="font-weight: bold;" />
+                    <h:outputText value="#{commandeController.commandeSelectionnee.montantTotal} FCFA" style="font-weight: bold;" />
+                </p:panelGrid>
+
+                <p:dataTable value="#{commandeController.commandeSelectionnee.lignes}" var="l" style="margin-bottom: 14px;">
+                    <p:column headerText="Article">
+                        <h:outputText value="#{l.articleReference} - #{l.articleDesignation}" />
+                    </p:column>
+                    <p:column headerText="Quantité">
+                        <h:outputText value="#{l.quantite}" />
+                    </p:column>
+                    <p:column headerText="Prix unitaire">
+                        <h:outputText value="#{l.prixUnitaire} FCFA" />
+                    </p:column>
+                    <p:column headerText="TVA %">
+                        <h:outputText value="#{l.tva} %" />
+                    </p:column>
+                    <p:column headerText="Sous-total TTC">
+                        <h:outputText value="#{l.sousTotalTTC} FCFA" />
+                    </p:column>
+                </p:dataTable>
+
+                <div style="display: flex; gap: 8px;">
+                    <p:button value="Retour" icon="pi pi-arrow-left" outcome="/pages/achat/commandes.xhtml" />
+                    <p:commandButton value="Exporter PDF Officiel" icon="pi pi-file-pdf" ajax="false"
+                                     action="#{commandeController.telechargerPdf(commandeController.commandeSelectionnee.id)}" />
+                </div>
+            </p:panel>
+        </h:form>
     </ui:define>
 </ui:composition>
