@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-mini_erp_achats}
       POSTGRES_USER: ${DB_USER:-erp_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-erp_password}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Définissez DB_PASSWORD dans votre environnement}
     ports:
       - "5432:5432"
     volumes:
@@ -29,7 +29,8 @@ services:
       DB_PORT: 5432
       DB_NAME: ${DB_NAME:-mini_erp_achats}
       DB_USER: ${DB_USER:-erp_user}
-      DB_PASSWORD: ${DB_PASSWORD:-erp_password}
+      DB_PASSWORD: ${DB_PASSWORD:?Définissez DB_PASSWORD dans votre environnement}
+      MINIERP_ADMIN_PASSWORD: ${MINIERP_ADMIN_PASSWORD:?Définissez MINIERP_ADMIN_PASSWORD dans votre environnement}
     ports:
       - "8080:8080"
 

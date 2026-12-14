@@ -67,4 +67,12 @@ public class ValidationRepository {
         }
         return em.merge(seuil);
     }
+
+    public SeuilValidation findSeuilById(Long id) {
+        return em.find(SeuilValidation.class, id);
+    }
+
+    public void deleteSeuil(SeuilValidation seuil) {
+        em.remove(em.contains(seuil) ? seuil : em.merge(seuil));
+    }
 }

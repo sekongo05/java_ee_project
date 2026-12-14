@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import com.entreprise.erp.achats.admin.utilisateur.entity.Service;
 import com.entreprise.erp.achats.admin.utilisateur.entity.Utilisateur;
+import com.entreprise.erp.achats.admin.utilisateur.service.MotDePasseHasher;
 import com.entreprise.erp.achats.admin.validation.entity.SeuilValidation;
 import com.entreprise.erp.achats.socle.entity.enums.Role;
 import com.entreprise.erp.achats.socle.entity.enums.TypeDocument;
@@ -11,6 +12,7 @@ import com.entreprise.erp.achats.socle.entity.enums.TypeDocument;
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;
+import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 
@@ -18,20 +20,33 @@ import jakarta.persistence.PersistenceContext;
 @Startup
 public class DataInitializer {
 
+    private static final String ADMIN_PASSWORD_ENV = "MINIERP_ADMIN_PASSWORD";
+    private static final int ADMIN_PASSWORD_MIN_LENGTH = 12;
+
     @PersistenceContext(unitName = "miniErpAchatsPU")
     private EntityManager em;
+
+    @Inject
+    private MotDePasseHasher motDePasseHasher;
 
     @PostConstruct
     public void init() {
         Long userCount = em.createQuery("SELECT COUNT(u) FROM Utilisateur u", Long.class).getSingleResult();
         if (userCount == 0L) {
+            String adminPassword = System.getenv(ADMIN_PASSWORD_ENV);
+            if (adminPassword == null || adminPassword.length() < ADMIN_PASSWORD_MIN_LENGTH) {
+                throw new IllegalStateException(ADMIN_PASSWORD_ENV
+                        + " doit être défini et contenir au moins " + ADMIN_PASSWORD_MIN_LENGTH
+                        + " caractères pour créer le compte administrateur initial.");
+            }
+
             Service direction = new Service("Direction Générale");
             em.persist(direction);
 
             Utilisateur admin = new Utilisateur();
             admin.setNom("Administrateur Système");
             admin.setEmail("admin@entreprise.local");
-            admin.setMotDePasse("admin123");
+            admin.setMotDePasse(motDePasseHasher.hacher(adminPassword));
             admin.setRole(Role.ADMINISTRATEUR);
             admin.setActif(true);
             admin.setService(direction);

@@ -25,10 +25,14 @@
             <h:link outcome="/pages/achat/commandes" value="Bons de commande"/>
             <h:link outcome="/pages/logistique/receptions" value="Réceptions"/>
             <h:link outcome="/pages/finance/factures" value="Factures &amp; Règlements"/>
-            <h:link outcome="/pages/referentiel/fournisseurs" value="Fournisseurs"/>
-            <h:link outcome="/pages/referentiel/articles" value="Articles"/>
-            <h:link outcome="/pages/admin/utilisateurs" value="Utilisateurs"/>
-            <h:link outcome="/pages/admin/seuils" value="Seuils de validation"/>
+            <h:link outcome="/pages/referentiel/fournisseurs" value="Fournisseurs"
+                    rendered="#{sessionController.peutGererReferentiel}"/>
+            <h:link outcome="/pages/referentiel/articles" value="Articles"
+                    rendered="#{sessionController.peutGererReferentiel}"/>
+            <h:link outcome="/pages/admin/utilisateurs" value="Utilisateurs"
+                    rendered="#{sessionController.administrateur}"/>
+            <h:link outcome="/pages/admin/seuils" value="Seuils de validation"
+                    rendered="#{sessionController.administrateur}"/>
             <h:link outcome="/pages/admin/audit" value="Journal d'audit"/>
         </nav>
 
