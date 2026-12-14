@@ -46,7 +46,7 @@ public class DataInitializer {
             em.persist(direction);
 
             Utilisateur admin = new Utilisateur();
-            admin.setNom("Administrateur Système");
+            admin.setNom("Administrateur");
             admin.setEmail("novabuy@gmail.com");
             admin.setMotDePasse(motDePasseHasher.hacher(adminPassword));
             admin.setRole(Role.ADMINISTRATEUR);
