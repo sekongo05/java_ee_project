@@ -1,9 +1,87 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui">
     <ui:define name="title">Utilisateurs — Mini-ERP Achats</ui:define>
     <ui:define name="content">
         <h2>Gestion des Utilisateurs</h2>
-        <!-- TODO (Habib) : Implémenter le CRUD utilisateurs, rôles et services (F01) -->
+        <p:panel header="Créer ou modifier un compte">
+            <h:form id="userForm">
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
+                    <p:outputLabel for="nom" value="Nom complet"/>
+                    <p:inputText id="nom" value="#{adminController.utilisateurEnCours.nom}" required="true" maxlength="120"/>
+                    <p:outputLabel for="email" value="Adresse e-mail"/>
+                    <p:inputText id="email" value="#{adminController.utilisateurEnCours.email}" required="true" maxlength="150"/>
+                    <p:outputLabel for="password" value="Mot de passe"/>
+                    <p:password id="password" value="#{adminController.utilisateurEnCours.motDePasse}"
+                                required="#{not adminController.modeModification}" feedback="true" redisplay="false"
+                                placeholder="12 caractères minimum ; vide pour conserver le mot de passe"/>
+                    <p:outputLabel for="role" value="Rôle"/>
+                    <p:selectOneMenu id="role" value="#{adminController.utilisateurEnCours.role}" required="true">
+                        <f:selectItem itemLabel="Choisir un rôle" itemValue="" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminController.roles}" var="r" itemValue="#{r}" itemLabel="#{r}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="service" value="Service"/>
+                    <p:selectOneMenu id="service" value="#{adminController.utilisateurEnCours.serviceId}">
+                        <f:selectItem itemLabel="Aucun service" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminController.services}" var="s" itemValue="#{s.id}" itemLabel="#{s.nom}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel for="actif" value="Compte actif"/>
+                    <p:selectBooleanCheckbox id="actif" value="#{adminController.utilisateurEnCours.actif}"/>
+                </p:panelGrid>
+                <p:commandButton value="Enregistrer le compte" icon="pi pi-save"
+                                 action="#{adminController.enregistrerUtilisateur}" update="@form :usersForm:usersTable :globalMessages"/>
+                <p:commandButton value="Nouveau" icon="pi pi-plus" action="#{adminController.nouveauUtilisateur}"
+                                 process="@this" update="@form" styleClass="ui-button-secondary"/>
+            </h:form>
+        </p:panel>
+
+        <p:panel header="Comptes utilisateurs" style="margin-top:1rem">
+            <h:form id="usersForm">
+                <p:dataTable id="usersTable" value="#{adminController.utilisateurs}" var="u" emptyMessage="Aucun utilisateur">
+                    <p:column headerText="Nom">#{u.nom}</p:column>
+                    <p:column headerText="E-mail">#{u.email}</p:column>
+                    <p:column headerText="Rôle">#{u.role}</p:column>
+                    <p:column headerText="Service">#{u.serviceNom}</p:column>
+                    <p:column headerText="État">#{u.actif ? 'Actif' : 'Désactivé'}</p:column>
+                    <p:column headerText="Actions">
+                        <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{adminController.editerUtilisateur(u)}"
+                                         process="@this" update=":userForm"/>
+                        <p:commandButton value="Désactiver" icon="pi pi-ban" rendered="#{u.actif}"
+                                         action="#{adminController.changerActivation(u)}" update="@form :globalMessages"/>
+                        <p:commandButton value="Activer" icon="pi pi-check" rendered="#{not u.actif}"
+                                         action="#{adminController.changerActivation(u)}" update="@form :globalMessages"/>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </p:panel>
+
+        <p:panel header="Services" style="margin-top:1rem">
+            <h:form id="servicesForm">
+                <p:outputLabel for="serviceName" value="Nom du service"/>
+                <p:inputText id="serviceName" value="#{adminController.nomService}" required="true" maxlength="120"/>
+                <p:commandButton value="Enregistrer le service" icon="pi pi-save" action="#{adminController.ajouterService}"
+                                 update="@form :globalMessages"/>
+                <p:commandButton value="Nouveau" icon="pi pi-plus" action="#{adminController.nouveauService}"
+                                 process="@this" update="@form" styleClass="ui-button-secondary"/>
+                <p:dataTable value="#{adminController.services}" var="s" emptyMessage="Aucun service">
+                    <p:column headerText="Service">#{s.nom}</p:column>
+                    <p:column headerText="Actions">
+                        <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{adminController.editerService(s)}"
+                                         process="@this" update="@form"/>
+                        <p:commandButton value="Supprimer" icon="pi pi-trash" styleClass="ui-button-danger"
+                                         action="#{adminController.supprimerService(s)}" update="@form :globalMessages">
+                            <p:confirm header="Confirmer" message="Supprimer ce service ?" icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="Oui" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+                    <p:commandButton value="Non" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+                </p:confirmDialog>
+            </h:form>
+        </p:panel>
     </ui:define>
 </ui:composition>

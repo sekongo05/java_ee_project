@@ -30,7 +30,8 @@ docker compose up --build
 ```
 
 - **URL de l'app :** `http://localhost:8080/mini-erp-achats/login.xhtml`
-- **Compte admin de test :** `admin@entreprise.local` / `admin123`
+- **Compte admin initial :** `admin@entreprise.local`. Choisissez son mot de passe via `MINIERP_ADMIN_PASSWORD` (12 caractères minimum) avant le premier démarrage ; ne partagez pas cette valeur dans Git.
+- **Docker Compose :** créez un fichier `.env` local avec `MINIERP_ADMIN_PASSWORD` et `DB_PASSWORD` avant `docker compose up --build`.
 - **Arrêter :** `docker compose down`
 
 ---

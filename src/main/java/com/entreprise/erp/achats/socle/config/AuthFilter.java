@@ -3,6 +3,7 @@ package com.entreprise.erp.achats.socle.config;
 import java.io.IOException;
 
 import com.entreprise.erp.achats.admin.utilisateur.controller.SessionController;
+import com.entreprise.erp.achats.socle.entity.enums.Role;
 
 import jakarta.inject.Inject;
 import jakarta.servlet.Filter;
@@ -32,6 +33,12 @@ public class AuthFilter implements Filter {
 
         if (!isResource && !isLoggedIn) {
             res.sendRedirect(req.getContextPath() + "/login.xhtml");
+            return;
+        }
+
+        if (!isResource && uri.contains("/pages/admin/")
+                && !sessionController.hasRole(Role.ADMINISTRATEUR)) {
+            res.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 

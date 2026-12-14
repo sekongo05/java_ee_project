@@ -1,9 +1,53 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="http://primefaces.org/ui">
     <ui:define name="title">Articles — Mini-ERP Achats</ui:define>
     <ui:define name="content">
         <h2>Catalogue d'Articles</h2>
-        <!-- TODO (Habib) : Implémenter le CRUD catalogue d'articles (F03) -->
+        <p:panel header="Ajouter ou modifier un article">
+            <h:form id="articleForm">
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
+                    <p:outputLabel for="reference" value="Référence"/>
+                    <p:inputText id="reference" value="#{articleController.articleEnCours.reference}" required="true" maxlength="60"/>
+                    <p:outputLabel for="designation" value="Désignation"/>
+                    <p:inputText id="designation" value="#{articleController.articleEnCours.designation}" required="true" maxlength="200"/>
+                    <p:outputLabel for="unite" value="Unité"/>
+                    <p:inputText id="unite" value="#{articleController.articleEnCours.unite}" required="true" maxlength="30"/>
+                    <p:outputLabel for="prix" value="Prix indicatif (FCFA)"/>
+                    <p:inputNumber id="prix" value="#{articleController.articleEnCours.prixIndicatif}" minValue="0" decimalPlaces="2"/>
+                </p:panelGrid>
+                <p:commandButton value="Enregistrer" icon="pi pi-save" action="#{articleController.enregistrer}"
+                                 update="@form :articlesForm:articlesTable :globalMessages"/>
+                <p:commandButton value="Nouveau" icon="pi pi-plus" action="#{articleController.nouveau}"
+                                 process="@this" update="@form" styleClass="ui-button-secondary"/>
+            </h:form>
+        </p:panel>
+        <p:panel header="Catalogue" style="margin-top:1rem">
+            <h:form id="articlesForm">
+                <p:inputText value="#{articleController.termeRecherche}" placeholder="Référence ou désignation"/>
+                <p:commandButton value="Rechercher" icon="pi pi-search" action="#{articleController.rechercher}"
+                                 process="@form" update="articlesTable"/>
+                <p:dataTable id="articlesTable" value="#{articleController.articles}" var="a" emptyMessage="Aucun article">
+                    <p:column headerText="Référence">#{a.reference}</p:column>
+                    <p:column headerText="Désignation">#{a.designation}</p:column>
+                    <p:column headerText="Unité">#{a.unite}</p:column>
+                    <p:column headerText="Prix indicatif (FCFA)">#{a.prixIndicatif}</p:column>
+                    <p:column headerText="Actions">
+                        <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{articleController.editer(a)}"
+                                         process="@this" update=":articleForm"/>
+                        <p:commandButton value="Supprimer" icon="pi pi-trash" styleClass="ui-button-danger"
+                                         action="#{articleController.supprimer(a)}" update="@form globalMessages">
+                            <p:confirm header="Confirmer" message="Supprimer cet article ?" icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="Oui" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+                    <p:commandButton value="Non" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+                </p:confirmDialog>
+            </h:form>
+        </p:panel>
     </ui:define>
 </ui:composition>

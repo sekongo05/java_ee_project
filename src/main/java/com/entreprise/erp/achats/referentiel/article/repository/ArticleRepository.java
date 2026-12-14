@@ -33,12 +33,15 @@ public class ArticleRepository {
     }
 
     public boolean existsByReference(String reference, Long idExclu) {
-        Long nombre = em.createQuery(
-                "SELECT COUNT(a) FROM Article a WHERE LOWER(a.reference) = LOWER(:reference) "
-                        + "AND (:idExclu IS NULL OR a.id <> :idExclu)", Long.class)
-                .setParameter("reference", reference)
-                .setParameter("idExclu", idExclu)
-                .getSingleResult();
+        Long nombre;
+        if (idExclu == null) {
+            nombre = em.createQuery("SELECT COUNT(a) FROM Article a WHERE LOWER(a.reference) = LOWER(:reference)",
+                    Long.class).setParameter("reference", reference).getSingleResult();
+        } else {
+            nombre = em.createQuery(
+                    "SELECT COUNT(a) FROM Article a WHERE LOWER(a.reference) = LOWER(:reference) AND a.id <> :idExclu",
+                    Long.class).setParameter("reference", reference).setParameter("idExclu", idExclu).getSingleResult();
+        }
         return nombre > 0;
     }
 

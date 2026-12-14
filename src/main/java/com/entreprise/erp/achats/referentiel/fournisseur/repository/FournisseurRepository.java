@@ -42,12 +42,17 @@ public class FournisseurRepository {
     }
 
     public boolean existsByRaisonSociale(String raisonSociale, Long idExclu) {
-        Long nombre = em.createQuery(
-                "SELECT COUNT(f) FROM Fournisseur f WHERE LOWER(f.raisonSociale) = LOWER(:raisonSociale) "
-                        + "AND (:idExclu IS NULL OR f.id <> :idExclu)", Long.class)
-                .setParameter("raisonSociale", raisonSociale)
-                .setParameter("idExclu", idExclu)
-                .getSingleResult();
+        Long nombre;
+        if (idExclu == null) {
+            nombre = em.createQuery(
+                    "SELECT COUNT(f) FROM Fournisseur f WHERE LOWER(f.raisonSociale) = LOWER(:raisonSociale)",
+                    Long.class).setParameter("raisonSociale", raisonSociale).getSingleResult();
+        } else {
+            nombre = em.createQuery(
+                    "SELECT COUNT(f) FROM Fournisseur f WHERE LOWER(f.raisonSociale) = LOWER(:raisonSociale) "
+                            + "AND f.id <> :idExclu", Long.class)
+                    .setParameter("raisonSociale", raisonSociale).setParameter("idExclu", idExclu).getSingleResult();
+        }
         return nombre > 0;
     }
 

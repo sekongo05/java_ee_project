@@ -27,4 +27,7 @@ mvn clean package
 
 ## Déploiement
 1. Configurer la datasource JTA `java:jboss/datasources/MiniErpAchatsDS` dans votre serveur (ex. WildFly).
-2. Déployer `target/mini-erp-achats.war`.
+2. Avant le premier démarrage, définir la variable d'environnement `MINIERP_ADMIN_PASSWORD` avec un mot de passe d'au moins 12 caractères. L'application la lit uniquement pour créer le premier compte `admin@entreprise.local` et stocke son empreinte, jamais le mot de passe en clair. Ne mettez pas cette valeur dans Git.
+3. Pour Docker Compose, créez un fichier `.env` local contenant `MINIERP_ADMIN_PASSWORD=<mot-de-passe-de-12-caracteres-ou-plus>` et `DB_PASSWORD=<mot-de-passe-de-base-de-donnees>`, puis lancez Compose. Le fichier `.env` est ignoré par Git.
+4. Pour WildFly installé localement, définissez la variable `MINIERP_ADMIN_PASSWORD` dans l'environnement du processus WildFly avant son démarrage.
+5. Déployer `target/mini-erp-achats.war`.
