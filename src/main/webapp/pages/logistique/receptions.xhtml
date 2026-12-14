@@ -5,87 +5,112 @@
                 xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui">
 
-    <ui:define name="title">Réceptions — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Réceptions — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Cycle d'achat</span><span class="sep">/</span><strong>Réceptions</strong></ui:define>
 
     <ui:define name="content">
-        <h2>Réceptions Marchandises</h2>
 
         <!-- Liste des réceptions -->
         <h:form id="formListe">
-            <p:commandButton value="Nouvelle réception" icon="pi pi-plus"
-                             actionListener="#{receptionController.nouvelle}"
-                             update=":formSaisie" oncomplete="PF('dlgRec').show()"/>
+            <div class="page-head">
+                <span class="page-icon"><i class="pi pi-truck"/></span>
+                <div>
+                    <h1>Réceptions</h1>
+                    <p class="page-desc">
+                        Enregistrez les livraisons reçues sur les bons de commande envoyés.
+                        Une réception peut être partielle ; le cumul reçu ne peut pas dépasser la quantité commandée.
+                    </p>
+                </div>
+                <div class="page-actions">
+                    <p:commandButton value="Nouvelle réception" icon="pi pi-plus"
+                                     actionListener="#{receptionController.nouvelle}"
+                                     update=":formSaisie" oncomplete="PF('dlgRec').show()"/>
+                </div>
+            </div>
 
             <p:dataTable id="tabReceptions" var="r" value="#{receptionController.receptions}"
-                         paginator="true" rows="10" emptyMessage="Aucune réception"
-                         style="margin-top:1rem">
-                <p:column headerText="N°">
-                    <h:outputText value="#{r.numero}"/>
+                         paginator="true" rows="10" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink}"
+                         currentPageReportTemplate="{startRecord}–{endRecord} sur {totalRecords}"
+                         emptyMessage="Aucune réception enregistrée. Utilisez « Nouvelle réception » à l'arrivée d'une livraison.">
+                <p:column headerText="Numéro">
+                    <span class="doc-num">#{r.numero}</span>
                 </p:column>
-                <p:column headerText="Commande">
+                <p:column headerText="Bon de commande">
                     <h:outputText value="#{r.commandeNumero}"/>
                 </p:column>
-                <p:column headerText="Date">
-                    <h:outputText value="#{r.dateReception}"/>
+                <p:column headerText="Reçue le">
+                    <h:outputText value="#{r.dateReception}" styleClass="muted">
+                        <f:convertDateTime type="localDate" pattern="dd/MM/yyyy"/>
+                    </h:outputText>
                 </p:column>
                 <p:column headerText="Type">
-                    <p:tag value="#{r.statut}"
-                           severity="#{r.statut eq 'TOTALE' ? 'success' : 'warning'}"/>
+                    <p:tag value="#{statuts.libelle(r.statut)}" severity="#{statuts.ton(r.statut)}"/>
                 </p:column>
             </p:dataTable>
         </h:form>
 
         <!-- Saisie d'une réception -->
-        <p:dialog header="Nouvelle réception" widgetVar="dlgRec" modal="true"
-                  resizable="false" width="750">
+        <p:dialog appendTo="@(body)" header="Nouvelle réception" widgetVar="dlgRec" modal="true"
+                  resizable="false" draggable="false" width="760" responsive="true"
+                  showEffect="fade" hideEffect="fade">
             <h:form id="formSaisie">
 
-                <h:panelGrid columns="2" cellpadding="5">
-                    <p:outputLabel for="cmd" value="Commande"/>
+                <div class="field">
+                    <p:outputLabel for="cmd" value="Bon de commande livré"/>
                     <p:selectOneMenu id="cmd" value="#{receptionController.commandeChoisieId}">
-                        <f:selectItem itemLabel="Choisir une commande..." itemValue="#{null}"
+                        <f:selectItem itemLabel="Choisir un bon de commande" itemValue="#{null}"
                                       noSelectionOption="true"/>
                         <f:selectItems value="#{receptionController.commandes}" var="c"
                                        itemLabel="#{c.numero}" itemValue="#{c.id}"/>
                         <p:ajax listener="#{receptionController.choisirCommande}" update="detail"/>
                     </p:selectOneMenu>
-                </h:panelGrid>
+                    <span class="field-hint">Seuls les bons envoyés ou partiellement reçus sont proposés.</span>
+                </div>
 
-                <h:panelGroup id="detail">
-                    <p:panel rendered="#{receptionController.reception != null}">
+                <h:panelGroup id="detail" layout="block">
+                    <h:panelGroup layout="block" rendered="#{receptionController.reception != null}"
+                                  style="margin-top: 1.25rem;">
 
-                        <h:panelGrid columns="2" cellpadding="5">
+                        <div class="field" style="max-width: 240px; margin-bottom: 1rem;">
                             <p:outputLabel for="date" value="Date de réception"/>
-                            <p:datePicker id="date" pattern="dd/MM/yyyy"
+                            <p:datePicker id="date" pattern="dd/MM/yyyy" showIcon="true"
                                           value="#{receptionController.reception.dateReception}"/>
-                        </h:panelGrid>
+                        </div>
 
-                        <p:dataTable var="l" value="#{receptionController.reception.lignes}">
+                        <p:dataTable var="l" value="#{receptionController.reception.lignes}"
+                                     emptyMessage="Ce bon de commande n'a plus de quantité à recevoir.">
                             <p:column headerText="Article">
                                 <h:outputText value="#{l.article}"/>
                             </p:column>
-                            <p:column headerText="Commandé">
+                            <p:column headerText="Commandé" styleClass="num">
                                 <h:outputText value="#{l.quantiteCommandee}"/>
                             </p:column>
-                            <p:column headerText="Déjà reçu">
-                                <h:outputText value="#{l.quantiteDejaRecue}"/>
+                            <p:column headerText="Déjà reçu" styleClass="num">
+                                <h:outputText value="#{l.quantiteDejaRecue}" styleClass="muted"/>
                             </p:column>
-                            <p:column headerText="Reçu maintenant">
+                            <p:column headerText="Reçu aujourd'hui" style="width: 150px;">
                                 <p:inputNumber value="#{l.quantiteRecue}"
                                                decimalPlaces="0" minValue="0"/>
                             </p:column>
                         </p:dataTable>
 
-                        <p:inputTextarea value="#{receptionController.reception.commentaire}"
-                                         placeholder="Commentaire (facultatif)"
-                                         rows="2" style="width:100%;margin-top:1rem"/>
+                        <div class="field" style="margin-top: 1rem;">
+                            <p:outputLabel for="commentaireRec" value="Commentaire"/>
+                            <p:inputTextarea id="commentaireRec" value="#{receptionController.reception.commentaire}"
+                                             placeholder="Facultatif : colis abîmé, livraison incomplète…"
+                                             rows="2" autoResize="false"/>
+                        </div>
 
-                        <p:commandButton value="Enregistrer" icon="pi pi-check"
-                                         action="#{receptionController.enregistrer}"
-                                         update=":formListe :formSaisie :globalMessages"
-                                         oncomplete="if(!args.validationFailed) PF('dlgRec').hide()"
-                                         style="margin-top:1rem"/>
-                    </p:panel>
+                        <div class="dialog-actions">
+                            <p:commandButton value="Annuler" type="button" styleClass="ui-button-secondary"
+                                             onclick="PF('dlgRec').hide()"/>
+                            <p:commandButton value="Enregistrer la réception" icon="pi pi-check"
+                                             action="#{receptionController.enregistrer}"
+                                             update=":formListe :formSaisie :globalMessages"
+                                             oncomplete="if(!args.validationFailed) PF('dlgRec').hide()"/>
+                        </div>
+                    </h:panelGroup>
                 </h:panelGroup>
             </h:form>
         </p:dialog>

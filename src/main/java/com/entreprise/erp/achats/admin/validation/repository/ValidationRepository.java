@@ -31,11 +31,18 @@ public class ValidationRepository {
     }
 
     public List<Validation> findEnAttente() {
-        return em.createQuery(
+        List<Validation> enAttente = em.createQuery(
                         "SELECT v FROM Validation v WHERE v.decision = :decision ORDER BY v.document.dateCreation ASC",
                         Validation.class)
                 .setParameter("decision", Decision.EN_ATTENTE)
                 .getResultList();
+        // La file « À valider » affiche le document et son créateur hors transaction (vue JSF) :
+        // on initialise ces relations LAZY ici, sinon LazyInitializationException au rendu.
+        for (Validation v : enAttente) {
+            v.getDocument().getNumero();
+            v.getDocument().getCreePar().getNom();
+        }
+        return enAttente;
     }
 
     public Validation save(Validation validation) {

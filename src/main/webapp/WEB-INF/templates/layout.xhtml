@@ -1,67 +1,73 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
       xmlns:ui="jakarta.faces.facelets"
-      xmlns:p="http://primefaces.org/ui">
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:pt="jakarta.faces.passthrough"
+      lang="fr">
+<f:view locale="fr">
 <h:head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title><ui:insert name="title">NovaBuy — ERP Achats</ui:insert></title>
+    <title><ui:insert name="title">NovaBuy</ui:insert></title>
+    <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/jakarta.faces.resource/novabuy-logo.svg.xhtml?ln=images"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap"/>
     <h:outputStylesheet library="css" name="app.css"/>
+    <script>
+        // Appliqué avant le rendu pour éviter un saut de mise en page.
+        if (localStorage.getItem('novabuy_sidebar_collapsed') === '1') {
+            document.documentElement.classList.add('nb-pre-collapsed');
+        }
+    </script>
 </h:head>
 <h:body>
-    <header class="app-header">
-        <div class="app-header-left">
-            <button type="button" id="sidebarToggle" class="sidebar-toggle-btn"
-                    title="Réduire / Déplier le menu" aria-label="Basculer le menu">
-                <i class="pi pi-bars"/>
-            </button>
-            <h:link outcome="/dashboard" styleClass="app-brand">
-                <h:graphicImage library="images" name="novabuy-logo.svg" alt="NovaBuy" styleClass="app-logo-img"/>
-                <span>NovaBuy</span>
-                <span class="app-brand-sep"/>
-                <span class="app-brand-sub">Procure-to-Pay</span>
-            </h:link>
-        </div>
-        <h:form rendered="#{sessionController.connecte}" styleClass="app-user-bar">
-            <div class="app-user-badge" title="#{sessionController.utilisateurConnecte.nom}">
-                <span class="app-user-avatar"><i class="pi pi-user"/></span>
-                <span class="app-user-meta">
-                    <span class="app-user-name">#{sessionController.utilisateurConnecte.nom}</span>
-                    <span class="app-user-role">#{sessionController.utilisateurConnecte.role}</span>
-                </span>
-            </div>
-            <p:commandButton icon="pi pi-sign-out" title="Déconnexion"
-                             action="#{sessionController.seDeconnecter}" ajax="false"
-                             styleClass="app-logout-btn"/>
-        </h:form>
-    </header>
+    <div class="nb-progress" aria-hidden="true"/>
+    <p:ajaxStatus onstart="document.body.classList.add('nb-busy')"
+                  oncomplete="document.body.classList.remove('nb-busy')"
+                  onerror="document.body.classList.remove('nb-busy')"/>
 
-    <div class="app-container">
-        <nav class="app-sidebar">
+    <!-- ================= Sidebar ================= -->
+    <aside class="app-sidebar" aria-label="Navigation principale">
+        <div class="sidebar-head">
+            <h:link outcome="/dashboard" styleClass="app-brand">
+                <h:graphicImage library="images" name="novabuy-logo.svg" alt="" styleClass="app-logo-img"/>
+                <span>NovaBuy</span>
+            </h:link>
+            <button type="button" id="sidebarToggle" class="icon-btn sidebar-collapse"
+                    title="Réduire le menu" aria-label="Réduire ou déplier le menu">
+                <i class="pi pi-angle-double-left"/>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
             <div class="nav-section">Pilotage</div>
             <h:link outcome="/dashboard" title="Tableau de bord">
                 <i class="pi pi-home"/><span>Tableau de bord</span>
             </h:link>
-            <h:link outcome="/pages/validation/a-valider" title="File À Valider">
-                <i class="pi pi-check-square"/><span>File À Valider</span>
+            <h:link outcome="/pages/validation/a-valider" title="À valider">
+                <i class="pi pi-check-square"/><span>À valider</span>
             </h:link>
 
-            <div class="nav-section">Cycle Achats (P2P)</div>
-            <h:link outcome="/pages/achat/demandes" title="Demandes d'achat">
-                <i class="pi pi-file-edit"/><span>Demandes d'achat</span>
-            </h:link>
-            <h:link outcome="/pages/achat/devis-comparatif" title="Devis &amp; Comparatif">
-                <i class="pi pi-sliders-h"/><span>Devis &amp; Comparatif</span>
-            </h:link>
-            <h:link outcome="/pages/achat/commandes" title="Bons de commande">
-                <i class="pi pi-shopping-cart"/><span>Bons de commande</span>
-            </h:link>
-            <h:link outcome="/pages/logistique/receptions" title="Réceptions">
-                <i class="pi pi-truck"/><span>Réceptions</span>
-            </h:link>
-            <h:link outcome="/pages/finance/factures" title="Factures &amp; Règlements">
-                <i class="pi pi-wallet"/><span>Factures &amp; Règlements</span>
-            </h:link>
+            <div class="nav-section">Cycle d'achat</div>
+            <div class="nav-cycle">
+                <h:link outcome="/pages/achat/demandes" title="1. Demandes d'achat" pt:data-match="demande-detail">
+                    <b class="nav-num">1</b><i class="pi pi-file-edit"/><span>Demandes d'achat</span>
+                </h:link>
+                <h:link outcome="/pages/achat/devis-comparatif" title="2. Devis et comparatif">
+                    <b class="nav-num">2</b><i class="pi pi-sliders-h"/><span>Devis et comparatif</span>
+                </h:link>
+                <h:link outcome="/pages/achat/commandes" title="3. Bons de commande" pt:data-match="commande-detail">
+                    <b class="nav-num">3</b><i class="pi pi-shopping-cart"/><span>Bons de commande</span>
+                </h:link>
+                <h:link outcome="/pages/logistique/receptions" title="4. Réceptions">
+                    <b class="nav-num">4</b><i class="pi pi-truck"/><span>Réceptions</span>
+                </h:link>
+                <h:link outcome="/pages/finance/factures" title="5. Factures et règlements">
+                    <b class="nav-num">5</b><i class="pi pi-wallet"/><span>Factures et règlements</span>
+                </h:link>
+            </div>
 
             <h:panelGroup rendered="#{sessionController.peutGererReferentiel}">
                 <div class="nav-section">Référentiel</div>
@@ -73,50 +79,120 @@
                 </h:link>
             </h:panelGroup>
 
-            <div class="nav-section">Administration</div>
-            <h:link outcome="/pages/admin/utilisateurs" rendered="#{sessionController.administrateur}" title="Utilisateurs">
-                <i class="pi pi-users"/><span>Utilisateurs</span>
+            <div class="nav-section">Paramètres</div>
+            <h:link outcome="/pages/admin/utilisateurs" rendered="#{sessionController.administrateur}" title="Utilisateurs et services">
+                <i class="pi pi-users"/><span>Utilisateurs et services</span>
             </h:link>
-            <h:link outcome="/pages/admin/seuils" rendered="#{sessionController.administrateur}" title="Seuils de validation">
-                <i class="pi pi-shield"/><span>Seuils de validation</span>
+            <h:link outcome="/pages/admin/seuils" rendered="#{sessionController.administrateur}" title="Circuit de validation">
+                <i class="pi pi-sitemap"/><span>Circuit de validation</span>
             </h:link>
             <h:link outcome="/pages/admin/audit" title="Journal d'audit">
                 <i class="pi pi-history"/><span>Journal d'audit</span>
             </h:link>
         </nav>
 
-        <div class="app-main-wrap">
-            <main class="app-content">
-                <p:messages id="globalMessages" showDetail="true" closable="true"/>
-                <ui:insert name="content"/>
-            </main>
-            <footer class="app-footer">
-                NovaBuy — Gestion des Achats
-            </footer>
+        <div class="sidebar-foot">Montants en francs CFA (FCFA)</div>
+    </aside>
+    <div class="sidebar-scrim" id="sidebarScrim"/>
+
+    <!-- ================= Topbar ================= -->
+    <header class="app-topbar">
+        <button type="button" id="sidebarBurger" class="icon-btn topbar-burger" aria-label="Ouvrir le menu">
+            <i class="pi pi-bars"/>
+        </button>
+        <div class="topbar-context">
+            <ui:insert name="crumb"/>
         </div>
+
+        <h:form rendered="#{sessionController.connecte}" styleClass="topbar-right" prependId="false">
+            <h:link outcome="/pages/achat/demande-detail" styleClass="topbar-cta" title="Créer une demande d'achat">
+                <i class="pi pi-plus"/><span>Nouvelle demande</span>
+            </h:link>
+            <span class="topbar-divider"/>
+            <div class="user-chip">
+                <span class="avatar" aria-hidden="true">#{statuts.initiales(sessionController.utilisateurConnecte.nom)}</span>
+                <span class="user-meta">
+                    <span class="user-name">#{sessionController.utilisateurConnecte.nom}</span>
+                    <span class="user-role">#{statuts.libelle(sessionController.utilisateurConnecte.role)}</span>
+                </span>
+            </div>
+            <p:commandButton icon="pi pi-sign-out" title="Se déconnecter" ariaLabel="Se déconnecter"
+                             action="#{sessionController.seDeconnecter}" ajax="false"
+                             styleClass="icon-btn"/>
+        </h:form>
+    </header>
+
+    <!-- ================= Contenu ================= -->
+    <div class="app-main">
+        <main class="app-content">
+            <p:growl id="globalMessages" life="6000" showDetail="false" globalOnly="false">
+                <p:autoUpdate/>
+            </p:growl>
+            <ui:insert name="content"/>
+        </main>
     </div>
+
     <script>
         (function () {
-            var key = 'novabuy_sidebar_collapsed';
-            if (localStorage.getItem(key) === '1') {
-                document.body.classList.add('sidebar-collapsed');
+            var body = document.body;
+            var cleSidebar = 'novabuy_sidebar_collapsed';
+
+            // Menu réduit (desktop)
+            if (document.documentElement.classList.contains('nb-pre-collapsed')) {
+                body.classList.add('sidebar-collapsed');
             }
             var toggle = document.getElementById('sidebarToggle');
             if (toggle) {
                 toggle.addEventListener('click', function () {
-                    var collapsed = document.body.classList.toggle('sidebar-collapsed');
-                    localStorage.setItem(key, collapsed ? '1' : '0');
+                    var reduit = body.classList.toggle('sidebar-collapsed');
+                    localStorage.setItem(cleSidebar, reduit ? '1' : '0');
                 });
             }
-            var path = window.location.pathname;
-            var links = document.querySelectorAll('.app-sidebar a');
-            for (var i = 0; i &lt; links.length; i++) {
-                var href = links[i].getAttribute('href');
-                if (href &amp;&amp; path.indexOf(href.split('?')[0]) !== -1) {
-                    links[i].classList.add('active');
+
+            // Tiroir (mobile)
+            var burger = document.getElementById('sidebarBurger');
+            var scrim = document.getElementById('sidebarScrim');
+            if (burger) {
+                burger.addEventListener('click', function () { body.classList.add('sidebar-open'); });
+            }
+            if (scrim) {
+                scrim.addEventListener('click', function () { body.classList.remove('sidebar-open'); });
+            }
+
+            // Lien actif (y compris les pages de détail rattachées à un module)
+            var chemin = window.location.pathname;
+            var liens = document.querySelectorAll('.sidebar-nav a');
+            for (var i = 0; i &lt; liens.length; i++) {
+                var href = (liens[i].getAttribute('href') || '').split('?')[0];
+                var cible = liens[i].getAttribute('data-match');
+                if ((href &amp;&amp; chemin.indexOf(href) !== -1) || (cible &amp;&amp; chemin.indexOf(cible) !== -1)) {
+                    liens[i].classList.add('active');
+                    liens[i].setAttribute('aria-current', 'page');
                 }
             }
+
+            // Retour visuel pendant les envois non-AJAX (navigation, export PDF).
+            document.addEventListener('submit', function () {
+                body.classList.add('nb-busy');
+                setTimeout(function () { body.classList.remove('nb-busy'); }, 4000);
+            });
         })();
+
+        /**
+         * Ferme une fenêtre modale seulement si l'enregistrement a réussi :
+         * ni échec de validation JSF, ni message d'erreur métier (indicateur .nb-etat du formulaire).
+         */
+        window.nbFermerSiOk = function (args, widgetVar, formId) {
+            if (args &amp;&amp; args.validationFailed) {
+                return;
+            }
+            var etat = document.getElementById(formId + ':nbEtat');
+            if (etat &amp;&amp; etat.textContent.trim() === 'true') {
+                return;
+            }
+            PF(widgetVar).hide();
+        };
     </script>
 </h:body>
+</f:view>
 </html>

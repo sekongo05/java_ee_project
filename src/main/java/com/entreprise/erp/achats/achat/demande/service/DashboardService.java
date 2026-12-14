@@ -44,6 +44,8 @@ public class DashboardService {
     private static final EnumSet<StatutDA> DA_EN_COURS = EnumSet.of(StatutDA.SOUMISE, StatutDA.EN_VALIDATION);
     private static final EnumSet<StatutBC> BC_ENGAGES = EnumSet.of(StatutBC.APPROUVE, StatutBC.ENVOYE,
             StatutBC.PARTIELLEMENT_RECU, StatutBC.RECU, StatutBC.FACTURE);
+    private static final EnumSet<StatutBC> BC_EN_PREPARATION = EnumSet.of(StatutBC.BROUILLON,
+            StatutBC.EN_VALIDATION, StatutBC.APPROUVE);
     private static final EnumSet<StatutBC> BC_A_RECEPTIONNER = EnumSet.of(StatutBC.ENVOYE,
             StatutBC.PARTIELLEMENT_RECU);
 
@@ -69,6 +71,28 @@ public class DashboardService {
             case ADMINISTRATEUR -> ajouterAdministrateur(indicateurs);
         }
         return indicateurs;
+    }
+
+    /**
+     * Vue d'ensemble du cycle d'achat (P2P) : volume de documents en cours à chaque étape,
+     * de la demande en validation à la facture à régler. Identique pour tous les rôles.
+     */
+    public List<IndicateurDTO> pipeline(Utilisateur utilisateur) {
+        verifierConnecte(utilisateur);
+        return List.of(
+                IndicateurDTO.compteur("Demandes en validation",
+                        dashboardRepository.countDemandes(DA_EN_COURS), Niveau.A_TRAITER, PAGE_DEMANDES),
+                IndicateurDTO.compteur("Demandes à mettre en concurrence",
+                        dashboardRepository.countDemandes(EnumSet.of(StatutDA.VALIDEE)), Niveau.A_TRAITER, PAGE_DEVIS),
+                IndicateurDTO.compteur("Commandes en préparation",
+                        dashboardRepository.countBonsCommande(BC_EN_PREPARATION), Niveau.INFO, PAGE_COMMANDES),
+                IndicateurDTO.compteur("Livraisons attendues",
+                        dashboardRepository.countBonsCommande(BC_A_RECEPTIONNER), Niveau.A_TRAITER, PAGE_RECEPTIONS),
+                IndicateurDTO.compteur("Factures à régler",
+                        dashboardRepository.countFactures(StatutFacture.SAISIE)
+                                + dashboardRepository.countFactures(StatutFacture.RAPPROCHEE)
+                                + dashboardRepository.countFactures(StatutFacture.ECART),
+                        Niveau.A_TRAITER, PAGE_FACTURES));
     }
 
     public List<DemandeAchatDTO> dernieresDemandesDe(Utilisateur utilisateur) {

@@ -4,52 +4,107 @@
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">Tableau de bord — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Tableau de bord — NovaBuy</ui:define>
+    <ui:define name="crumb"><strong>Tableau de bord</strong></ui:define>
     <ui:define name="content">
-        <h:outputStylesheet library="css" name="dashboard.css"/>
-        <h2>Tableau de bord</h2>
-        <p class="kpi-sous-titre">
-            Bonjour <h:outputText value="#{sessionController.utilisateurConnecte.nom}"/> —
-            indicateurs du rôle <strong><h:outputText value="#{sessionController.utilisateurConnecte.role}"/></strong>
-        </p>
 
-        <!-- Cartes d'indicateurs -->
-        <div class="kpi-grille">
-            <ui:repeat value="#{dashboardController.indicateurs}" var="kpi">
-                <h:link outcome="#{kpi.lien}" styleClass="kpi-carte #{kpi.styleClass}">
-                    <span class="kpi-valeur">
-                        <h:outputText value="#{kpi.valeur}">
-                            <f:convertNumber pattern="#,##0"/>
-                        </h:outputText>
-                        <h:outputText value=" FCFA" rendered="#{kpi.monetaire}" styleClass="kpi-unite"/>
+        <!-- Bandeau d'accueil -->
+        <section class="hero">
+            <div class="hero-text">
+                <span class="hero-role">
+                    <i class="pi pi-id-card" aria-hidden="true"/>
+                    <h:outputText value="#{statuts.libelle(sessionController.utilisateurConnecte.role)}"/>
+                </span>
+                <h1>Bonjour, <h:outputText value="#{sessionController.utilisateurConnecte.nom}"/></h1>
+                <p>Voici où en sont les achats de l'entreprise et ce qui attend votre action aujourd'hui.</p>
+            </div>
+            <div class="hero-actions">
+                <p:button value="Nouvelle demande" icon="pi pi-plus" outcome="/pages/achat/demande-detail"
+                          styleClass="btn-on-dark"/>
+                <p:button value="File à valider" icon="pi pi-check-square" outcome="/pages/validation/a-valider"
+                          styleClass="btn-ghost-dark"/>
+            </div>
+        </section>
+
+        <!-- Cycle d'achat : volume de documents en cours à chaque étape -->
+        <div class="section-head">
+            <div>
+                <h3>Cycle d'achat en cours</h3>
+                <p class="section-sub">Documents en cours à chaque étape, toutes équipes confondues.</p>
+            </div>
+        </div>
+        <nav class="pipeline" aria-label="Cycle d'achat">
+            <ui:repeat value="#{dashboardController.pipeline}" var="etape" varStatus="s">
+                <h:link outcome="#{etape.lien}" styleClass="pipeline-step #{etape.styleClass}">
+                    <span class="pipeline-top">
+                        <span class="pipeline-icon"><i class="#{etape.icone}"/></span>
+                        <span class="pipeline-num">Étape #{s.index + 1}</span>
                     </span>
-                    <span class="kpi-libelle"><h:outputText value="#{kpi.libelle}"/></span>
+                    <span class="pipeline-value">
+                        <h:outputText value="#{etape.valeur}"><f:convertNumber pattern="#,##0"/></h:outputText>
+                    </span>
+                    <span class="pipeline-label"><h:outputText value="#{etape.libelle}"/></span>
+                </h:link>
+            </ui:repeat>
+        </nav>
+
+        <!-- Indicateurs propres au rôle -->
+        <div class="section-head">
+            <div>
+                <h3>Mon activité</h3>
+                <p class="section-sub">Indicateurs adaptés à votre rôle. Cliquez sur une carte pour ouvrir le module.</p>
+            </div>
+        </div>
+        <div class="kpi-grid">
+            <ui:repeat value="#{dashboardController.indicateurs}" var="kpi">
+                <h:link outcome="#{kpi.lien}" styleClass="kpi #{kpi.styleClass}">
+                    <span class="kpi-icon"><i class="#{kpi.icone}"/></span>
+                    <span class="kpi-body">
+                        <span class="kpi-label"><h:outputText value="#{kpi.libelle}"/></span>
+                        <span class="kpi-value">
+                            <h:outputText value="#{kpi.valeur}"><f:convertNumber pattern="#,##0"/></h:outputText>
+                            <h:outputText value="FCFA" rendered="#{kpi.monetaire}" styleClass="unit"/>
+                        </span>
+                    </span>
+                    <i class="pi pi-arrow-right kpi-arrow" aria-hidden="true"/>
                 </h:link>
             </ui:repeat>
         </div>
 
         <!-- Mes dernières demandes d'achat -->
-        <h3>Mes dernières demandes d'achat</h3>
-        <p:dataTable value="#{dashboardController.dernieresDemandes}" var="da"
-                     emptyMessage="Vous n'avez encore créé aucune demande d'achat.">
-            <p:column headerText="Numéro">
-                <h:link outcome="/pages/achat/demande-detail" value="#{da.numero}">
-                    <f:param name="id" value="#{da.id}"/>
-                </h:link>
-            </p:column>
-            <p:column headerText="Date">
-                <h:outputText value="#{da.dateCreation}">
-                    <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
-                </h:outputText>
-            </p:column>
-            <p:column headerText="Motif"><h:outputText value="#{da.motif}"/></p:column>
-            <p:column headerText="Montant (FCFA)" style="text-align: right;">
-                <h:outputText value="#{da.montantTotal}"><f:convertNumber pattern="#,##0"/></h:outputText>
-            </p:column>
-            <p:column headerText="Statut"><h:outputText value="#{da.statut}"/></p:column>
-        </p:dataTable>
-        <div style="margin-top: 0.75rem;">
-            <p:button value="Nouvelle demande d'achat" icon="pi pi-plus" outcome="/pages/achat/demande-detail"/>
+        <div class="section-head">
+            <div>
+                <h3>Mes dernières demandes</h3>
+                <p class="section-sub">Vos cinq demandes d'achat les plus récentes.</p>
+            </div>
+            <h:link outcome="/pages/achat/demandes" styleClass="link-more">
+                Toutes les demandes <i class="pi pi-arrow-right" aria-hidden="true"/>
+            </h:link>
         </div>
+        <section class="card">
+            <p:dataTable value="#{dashboardController.dernieresDemandes}" var="da"
+                         emptyMessage="Vous n'avez encore créé aucune demande. Utilisez « Nouvelle demande » pour exprimer un besoin d'achat.">
+                <p:column headerText="Numéro">
+                    <h:link outcome="/pages/achat/demande-detail" value="#{da.numero}">
+                        <f:param name="id" value="#{da.id}"/>
+                    </h:link>
+                </p:column>
+                <p:column headerText="Motif">
+                    <h:outputText value="#{da.motif}"/>
+                </p:column>
+                <p:column headerText="Créée le">
+                    <h:outputText value="#{da.dateCreation}" styleClass="muted">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Statut">
+                    <p:tag value="#{da.statutLibelle}" severity="#{da.statutSeverite}"/>
+                </p:column>
+                <p:column headerText="Montant" styleClass="num">
+                    <h:outputText value="#{da.montantTotal}" styleClass="amount"><f:convertNumber pattern="#,##0"/></h:outputText>
+                    <span class="unit">FCFA</span>
+                </p:column>
+            </p:dataTable>
+        </section>
     </ui:define>
 </ui:composition>

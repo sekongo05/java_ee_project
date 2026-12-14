@@ -141,7 +141,27 @@ class DashboardServiceTest {
     void styleClass_deriveDuNiveau() {
         IndicateurDTO kpi = IndicateurDTO.compteur("x", 1, IndicateurDTO.Niveau.A_TRAITER, "/p");
         assertEquals("kpi-a-traiter", kpi.getStyleClass());
+        assertEquals("pi pi-check-square",
+                IndicateurDTO.compteur("x", 1, IndicateurDTO.Niveau.INFO, "/pages/validation/a-valider").getIcone());
+        assertEquals("kpi-calme",
+                IndicateurDTO.compteur("x", 0, IndicateurDTO.Niveau.ALERTE, "/p").getStyleClass());
         verify(dashboardRepository, never()).countDemandesDe(anyLong(), any());
+    }
+
+    @Test
+    void pipeline_suitLesCinqEtapesDuCycle() {
+        when(dashboardRepository.countDemandes(any())).thenAnswer(inv ->
+                inv.getArgument(0, java.util.Set.class).contains(StatutDA.VALIDEE) ? 2L : 0L);
+        when(dashboardRepository.countFactures(any())).thenReturn(1L);
+
+        List<IndicateurDTO> etapes = service.pipeline(utilisateur(1L, Role.DEMANDEUR));
+
+        assertEquals(5, etapes.size());
+        assertEquals("/pages/achat/demandes", etapes.get(0).getLien());
+        assertEquals(0, BigDecimal.valueOf(2).compareTo(etapes.get(1).getValeur()));
+        // SAISIE + RAPPROCHEE + ECART
+        assertEquals(0, BigDecimal.valueOf(3).compareTo(etapes.get(4).getValeur()));
+        assertEquals("/pages/finance/factures", etapes.get(4).getLien());
     }
 
     // ------------------------------------------------------------ Utilitaires

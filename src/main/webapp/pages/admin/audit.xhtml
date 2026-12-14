@@ -1,15 +1,46 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">Journal d'audit — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Journal d'audit — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Paramètres</span><span class="sep">/</span><strong>Journal d'audit</strong></ui:define>
     <ui:define name="content">
-        <h2>Journal d'Audit</h2>
-        <p:dataTable value="#{auditController.journaux}" var="j">
-            <p:column headerText="Date">#{j.dateAction}</p:column>
-            <p:column headerText="Entité">#{j.entite} ##{j.entiteId}</p:column>
-            <p:column headerText="Action">#{j.action}</p:column>
-            <p:column headerText="Détails">#{j.details}</p:column>
-        </p:dataTable>
+
+        <div class="page-head">
+            <span class="page-icon"><i class="pi pi-history"/></span>
+            <div>
+                <h1>Journal d'audit</h1>
+                <p class="page-desc">
+                    Historique des actions sensibles : créations, soumissions, validations, réceptions et règlements.
+                    Les entrées ne peuvent être ni modifiées ni supprimées.
+                </p>
+            </div>
+        </div>
+
+        <h:form id="auditForm">
+            <p:dataTable value="#{auditController.journaux}" var="j"
+                         paginator="true" rows="20" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink}"
+                         currentPageReportTemplate="{startRecord}–{endRecord} sur {totalRecords}"
+                         emptyMessage="Aucune action enregistrée pour l'instant.">
+                <p:column headerText="Date">
+                    <h:outputText value="#{j.dateAction}" styleClass="muted">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Action">
+                    <p:tag value="#{statuts.libelle(j.action)}" severity="info"/>
+                </p:column>
+                <p:column headerText="Document">
+                    <span class="doc-num">#{j.entite}</span>
+                    <span class="muted"> n° #{j.entiteId}</span>
+                </p:column>
+                <p:column headerText="Détails">
+                    <h:outputText value="#{j.details}"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
     </ui:define>
 </ui:composition>

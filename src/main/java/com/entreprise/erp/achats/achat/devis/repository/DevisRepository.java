@@ -21,8 +21,7 @@ public class DevisRepository {
                         "SELECT DISTINCT d FROM Devis d "
                                 + "JOIN FETCH d.demandeAchat "
                                 + "JOIN FETCH d.fournisseur "
-                                + "LEFT JOIN FETCH d.lignes l "
-                                + "LEFT JOIN FETCH l.article "
+                                + "LEFT JOIN FETCH d.lignes "
                                 + "WHERE d.id = :id",
                         Devis.class)
                 .setParameter("id", id)
@@ -46,8 +45,7 @@ public class DevisRepository {
                         "SELECT DISTINCT d FROM Devis d "
                                 + "JOIN FETCH d.demandeAchat "
                                 + "JOIN FETCH d.fournisseur "
-                                + "LEFT JOIN FETCH d.lignes l "
-                                + "LEFT JOIN FETCH l.article "
+                                + "LEFT JOIN FETCH d.lignes "
                                 + "WHERE d.demandeAchat.id = :daId "
                                 + "ORDER BY d.montantTotal ASC",
                         Devis.class)

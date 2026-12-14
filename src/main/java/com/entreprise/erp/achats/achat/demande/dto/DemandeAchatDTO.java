@@ -27,6 +27,35 @@ public class DemandeAchatDTO implements Serializable {
         return statut == StatutDA.BROUILLON;
     }
 
+    /** Libellé lisible du statut, affiché dans le tampon. */
+    public String getStatutLibelle() {
+        if (statut == null) {
+            return "";
+        }
+        return switch (statut) {
+            case BROUILLON -> "Brouillon";
+            case SOUMISE -> "Soumise";
+            case EN_VALIDATION -> "En validation";
+            case VALIDEE -> "Validée";
+            case REJETEE -> "Rejetée";
+            case EN_COMMANDE -> "En commande";
+            case CLOTUREE -> "Clôturée";
+        };
+    }
+
+    /** Encre du tampon (severity PrimeFaces de p:tag). Brouillon : encre neutre. */
+    public String getStatutSeverite() {
+        if (statut == null) {
+            return null;
+        }
+        return switch (statut) {
+            case BROUILLON -> null;
+            case SOUMISE, EN_VALIDATION -> "warning";
+            case VALIDEE, EN_COMMANDE, CLOTUREE -> "success";
+            case REJETEE -> "danger";
+        };
+    }
+
     public boolean isNouvelle() {
         return id == null;
     }
