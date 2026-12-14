@@ -1,9 +1,55 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
     <ui:define name="title">Tableau de bord — Mini-ERP Achats</ui:define>
     <ui:define name="content">
+        <h:outputStylesheet library="css" name="dashboard.css"/>
         <h2>Tableau de bord</h2>
-        <!-- TODO (Cherif) : Implémenter les widgets du tableau de bord (F11) -->
+        <p class="kpi-sous-titre">
+            Bonjour <h:outputText value="#{sessionController.utilisateurConnecte.nom}"/> —
+            indicateurs du rôle <strong><h:outputText value="#{sessionController.utilisateurConnecte.role}"/></strong>
+        </p>
+
+        <!-- Cartes d'indicateurs -->
+        <div class="kpi-grille">
+            <ui:repeat value="#{dashboardController.indicateurs}" var="kpi">
+                <h:link outcome="#{kpi.lien}" styleClass="kpi-carte #{kpi.styleClass}">
+                    <span class="kpi-valeur">
+                        <h:outputText value="#{kpi.valeur}">
+                            <f:convertNumber pattern="#,##0"/>
+                        </h:outputText>
+                        <h:outputText value=" FCFA" rendered="#{kpi.monetaire}" styleClass="kpi-unite"/>
+                    </span>
+                    <span class="kpi-libelle"><h:outputText value="#{kpi.libelle}"/></span>
+                </h:link>
+            </ui:repeat>
+        </div>
+
+        <!-- Mes dernières demandes d'achat -->
+        <h3>Mes dernières demandes d'achat</h3>
+        <p:dataTable value="#{dashboardController.dernieresDemandes}" var="da"
+                     emptyMessage="Vous n'avez encore créé aucune demande d'achat.">
+            <p:column headerText="Numéro">
+                <h:link outcome="/pages/achat/demande-detail" value="#{da.numero}">
+                    <f:param name="id" value="#{da.id}"/>
+                </h:link>
+            </p:column>
+            <p:column headerText="Date">
+                <h:outputText value="#{da.dateCreation}">
+                    <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                </h:outputText>
+            </p:column>
+            <p:column headerText="Motif"><h:outputText value="#{da.motif}"/></p:column>
+            <p:column headerText="Montant (FCFA)" style="text-align: right;">
+                <h:outputText value="#{da.montantTotal}"><f:convertNumber pattern="#,##0"/></h:outputText>
+            </p:column>
+            <p:column headerText="Statut"><h:outputText value="#{da.statut}"/></p:column>
+        </p:dataTable>
+        <div style="margin-top: 0.75rem;">
+            <p:button value="Nouvelle demande d'achat" icon="pi pi-plus" outcome="/pages/achat/demande-detail"/>
+        </div>
     </ui:define>
 </ui:composition>
