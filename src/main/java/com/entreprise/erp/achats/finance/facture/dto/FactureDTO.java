@@ -3,7 +3,6 @@ package com.entreprise.erp.achats.finance.facture.dto;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 public class FactureDTO implements Serializable {
 
@@ -23,8 +22,8 @@ public class FactureDTO implements Serializable {
     private BigDecimal ecartMontant;
     private String statutRapprochement;   // NON_RAPPROCHEE / CONFORME / ECART
     private String motifEcart;
-    private String statut;                // SAISIE / PAYEE
-    private LocalDateTime dateReglement;
+    private String statut;                // SAISIE / RAPPROCHEE / ECART / PAYEE
+    private LocalDate dateReglement;
     private String modeReglement;
 
     public Long getId() { return id; }
@@ -57,8 +56,8 @@ public class FactureDTO implements Serializable {
     public void setMotifEcart(String v) { this.motifEcart = v; }
     public String getStatut() { return statut; }
     public void setStatut(String v) { this.statut = v; }
-    public LocalDateTime getDateReglement() { return dateReglement; }
-    public void setDateReglement(LocalDateTime v) { this.dateReglement = v; }
+    public LocalDate getDateReglement() { return dateReglement; }
+    public void setDateReglement(LocalDate v) { this.dateReglement = v; }
     public String getModeReglement() { return modeReglement; }
     public void setModeReglement(String v) { this.modeReglement = v; }
 }

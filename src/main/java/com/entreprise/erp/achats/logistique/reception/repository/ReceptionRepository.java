@@ -1,10 +1,11 @@
 package com.entreprise.erp.achats.logistique.reception.repository;
 
-import java.math.BigDecimal;
 import java.util.List;
 
-import com.entreprise.erp.achats.entity.BonCommande;   // ADAPTER si le package diffère
-import com.entreprise.erp.achats.entity.Reception;     // ADAPTER si le package diffère
+import com.entreprise.erp.achats.achat.commande.entity.BonCommande;
+import com.entreprise.erp.achats.achat.commande.entity.LigneCommande;
+import com.entreprise.erp.achats.logistique.reception.entity.Reception;
+import com.entreprise.erp.achats.socle.entity.enums.StatutBC;
 
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
@@ -36,18 +37,36 @@ public class ReceptionRepository {
 
     public List<Reception> findByCommande(Long commandeId) {
         return em.createQuery(
-                "SELECT r FROM Reception r WHERE r.commande.id = :commandeId "
+                "SELECT r FROM Reception r WHERE r.bonCommande.id = :commandeId "
                 + "ORDER BY r.dateReception DESC", Reception.class)
                 .setParameter("commandeId", commandeId)
                 .getResultList();
     }
 
-    /** Quantité déjà reçue pour une ligne de commande (cumul des réceptions). */
-    public BigDecimal quantiteDejaRecue(Long ligneCommandeId) {
+    public BonCommande findCommandeById(Long commandeId) {
+        return em.find(BonCommande.class, commandeId);
+    }
+
+    public LigneCommande findLigneCommandeById(Long ligneCommandeId) {
+        return em.find(LigneCommande.class, ligneCommandeId);
+    }
+
+    /** Quantité déjà reçue pour une ligne de commande (cumul de toutes les réceptions). */
+    public long quantiteDejaRecue(Long ligneCommandeId) {
         return em.createQuery(
                 "SELECT COALESCE(SUM(l.quantiteRecue), 0) FROM LigneReception l "
-                + "WHERE l.ligneCommande.id = :ligneId", BigDecimal.class)
+                + "WHERE l.ligneCommande.id = :ligneId", Long.class)
                 .setParameter("ligneId", ligneCommandeId)
+                .getSingleResult();
+    }
+
+    /** Quantité reçue pour une ligne de commande jusqu'à une réception donnée (incluse). */
+    public long quantiteRecueJusqua(Long ligneCommandeId, Long receptionId) {
+        return em.createQuery(
+                "SELECT COALESCE(SUM(l.quantiteRecue), 0) FROM LigneReception l "
+                + "WHERE l.ligneCommande.id = :ligneId AND l.reception.id <= :receptionId", Long.class)
+                .setParameter("ligneId", ligneCommandeId)
+                .setParameter("receptionId", receptionId)
                 .getSingleResult();
     }
 
@@ -56,7 +75,7 @@ public class ReceptionRepository {
         return em.createQuery(
                 "SELECT c FROM BonCommande c WHERE c.statut IN :statuts ORDER BY c.numero",
                 BonCommande.class)
-                .setParameter("statuts", List.of("ENVOYEE", "PARTIELLEMENT_RECUE")) // ADAPTER
+                .setParameter("statuts", List.of(StatutBC.ENVOYE, StatutBC.PARTIELLEMENT_RECU))
                 .getResultList();
     }
 }

@@ -24,8 +24,8 @@ public class ReceptionDTO implements Serializable {
 
         private Long ligneCommandeId;
         private String article;
-        private BigDecimal quantiteCommandee;
-        private BigDecimal quantiteDejaRecue;
+        private BigDecimal quantiteCommandee = BigDecimal.ZERO;
+        private BigDecimal quantiteDejaRecue = BigDecimal.ZERO;
         private BigDecimal quantiteRecue = BigDecimal.ZERO;   // saisie
 
         public Long getLigneCommandeId() { return ligneCommandeId; }
@@ -39,7 +39,9 @@ public class ReceptionDTO implements Serializable {
         public BigDecimal getQuantiteRecue() { return quantiteRecue; }
         public void setQuantiteRecue(BigDecimal v) { this.quantiteRecue = v; }
         public BigDecimal getResteARecevoir() {
-            return quantiteCommandee.subtract(quantiteDejaRecue);
+            BigDecimal commandee = quantiteCommandee == null ? BigDecimal.ZERO : quantiteCommandee;
+            BigDecimal dejaRecue = quantiteDejaRecue == null ? BigDecimal.ZERO : quantiteDejaRecue;
+            return commandee.subtract(dejaRecue);
         }
     }
 

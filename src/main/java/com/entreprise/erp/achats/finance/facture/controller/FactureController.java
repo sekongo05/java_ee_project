@@ -3,12 +3,15 @@ package com.entreprise.erp.achats.finance.facture.controller;
 import java.io.Serializable;
 import java.util.List;
 
-import com.entreprise.erp.achats.entity.BonCommande;   // ADAPTER
+import com.entreprise.erp.achats.achat.commande.entity.BonCommande;
+import com.entreprise.erp.achats.admin.utilisateur.controller.SessionController;
+import com.entreprise.erp.achats.admin.utilisateur.entity.Utilisateur;
 import com.entreprise.erp.achats.finance.facture.dto.FactureDTO;
 import com.entreprise.erp.achats.finance.facture.service.FactureService;
-// import ...socle...MetierException;                   // ADAPTER
+import com.entreprise.erp.achats.socle.config.MetierException;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
@@ -21,7 +24,8 @@ public class FactureController implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Inject private FactureService service;
+    @EJB private FactureService service;
+    @Inject private SessionController sessionController;
 
     private List<FactureDTO> factures;
     private List<BonCommande> commandes;
@@ -39,7 +43,7 @@ public class FactureController implements Serializable {
 
     public void enregistrer() {
         try {
-            service.saisir(facture);
+            service.saisir(facture, utilisateur());
             info("Facture enregistrée.");
             facture = new FactureDTO();
             charger();
@@ -51,7 +55,7 @@ public class FactureController implements Serializable {
 
     public void rapprocher(FactureDTO f) {
         try {
-            FactureDTO r = service.rapprocher(f.getId());
+            FactureDTO r = service.rapprocher(f.getId(), utilisateur());
             if ("CONFORME".equals(r.getStatutRapprochement())) {
                 info("Facture conforme (commande " + r.getMontantCommande()
                         + " / reçu " + r.getMontantRecu() + ").");
@@ -69,7 +73,7 @@ public class FactureController implements Serializable {
 
     public void regler() {
         try {
-            service.regler(facture.getId(), facture.getMotifEcart(), facture.getModeReglement());
+            service.regler(facture.getId(), facture.getMotifEcart(), facture.getModeReglement(), utilisateur());
             info("Règlement enregistré.");
             facture = new FactureDTO();
             charger();
@@ -77,6 +81,10 @@ public class FactureController implements Serializable {
             erreur(e.getMessage());
             FacesContext.getCurrentInstance().validationFailed();
         }
+    }
+
+    private Utilisateur utilisateur() {
+        return sessionController.getUtilisateurConnecte();
     }
 
     private void info(String m) {

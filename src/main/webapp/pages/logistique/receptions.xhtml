@@ -10,8 +10,6 @@
     <ui:define name="content">
         <h2>Réceptions Marchandises</h2>
 
-        <p:growl id="messages" showDetail="true" life="4000"/>
-
         <!-- Liste des réceptions -->
         <h:form id="formListe">
             <p:commandButton value="Nouvelle réception" icon="pi pi-plus"
@@ -84,7 +82,7 @@
 
                         <p:commandButton value="Enregistrer" icon="pi pi-check"
                                          action="#{receptionController.enregistrer}"
-                                         update=":formListe :formSaisie :messages"
+                                         update=":formListe :formSaisie :globalMessages"
                                          oncomplete="if(!args.validationFailed) PF('dlgRec').hide()"
                                          style="margin-top:1rem"/>
                     </p:panel>

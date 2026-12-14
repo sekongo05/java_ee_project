@@ -10,8 +10,6 @@
     <ui:define name="content">
         <h2>Facturation &amp; Rapprochement 3 Voies</h2>
 
-        <p:growl id="messages" showDetail="true" life="5000"/>
-
         <h:form id="formListe">
             <p:commandButton value="Nouvelle facture" icon="pi pi-plus"
                              actionListener="#{factureController.nouvelle}"
@@ -39,15 +37,16 @@
                            severity="#{f.statutRapprochement eq 'CONFORME' ? 'success' : (f.statutRapprochement eq 'ECART' ? 'danger' : 'info')}"/>
                 </p:column>
                 <p:column headerText="Statut">
-                    <p:tag value="#{f.statut}" severity="#{f.statut eq 'PAYEE' ? 'success' : 'warning'}"/>
+                    <p:tag value="#{f.statut}"
+                           severity="#{f.statut eq 'PAYEE' ? 'success' : (f.statut eq 'ECART' ? 'danger' : 'warning')}"/>
                 </p:column>
                 <p:column headerText="Actions" style="width:15rem">
                     <p:commandButton value="Rapprocher" process="@this"
                                      rendered="#{f.statut ne 'PAYEE'}"
                                      action="#{factureController.rapprocher(f)}"
-                                     update=":formListe :messages"/>
+                                     update=":formListe :globalMessages"/>
                     <p:commandButton value="Régler" process="@this"
-                                     rendered="#{f.statut ne 'PAYEE'}"
+                                     rendered="#{f.statut eq 'RAPPROCHEE' or f.statut eq 'ECART'}"
                                      actionListener="#{factureController.preparerReglement(f)}"
                                      update=":formReglement" oncomplete="PF('dlgReglement').show()"/>
                 </p:column>
@@ -82,7 +81,7 @@
                 </h:panelGrid>
                 <p:commandButton value="Enregistrer" icon="pi pi-check"
                                  action="#{factureController.enregistrer}"
-                                 update=":formListe :formSaisie :messages"
+                                 update=":formListe :formSaisie :globalMessages"
                                  oncomplete="if(!args.validationFailed) PF('dlgSaisie').hide()"/>
             </h:form>
         </p:dialog>
@@ -112,7 +111,7 @@
                 </h:panelGrid>
                 <p:commandButton value="Valider le règlement" icon="pi pi-check"
                                  action="#{factureController.regler}"
-                                 update=":formListe :formReglement :messages"
+                                 update=":formListe :formReglement :globalMessages"
                                  oncomplete="if(!args.validationFailed) PF('dlgReglement').hide()"/>
             </h:form>
         </p:dialog>

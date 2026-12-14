@@ -3,12 +3,14 @@ package com.entreprise.erp.achats.logistique.reception.controller;
 import java.io.Serializable;
 import java.util.List;
 
-import com.entreprise.erp.achats.entity.BonCommande;                       // ADAPTER
+import com.entreprise.erp.achats.achat.commande.entity.BonCommande;
+import com.entreprise.erp.achats.admin.utilisateur.controller.SessionController;
 import com.entreprise.erp.achats.logistique.reception.dto.ReceptionDTO;
 import com.entreprise.erp.achats.logistique.reception.service.ReceptionService;
-// import ...socle...MetierException;                                       // ADAPTER
+import com.entreprise.erp.achats.socle.config.MetierException;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.ejb.EJB;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
@@ -21,8 +23,11 @@ public class ReceptionController implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    @Inject
+    @EJB
     private ReceptionService service;
+
+    @Inject
+    private SessionController sessionController;
 
     private List<ReceptionDTO> receptions;
     private List<BonCommande> commandes;
@@ -60,9 +65,10 @@ public class ReceptionController implements Serializable {
 
     public void enregistrer() {
         try {
-            service.enregistrer(reception);
+            service.enregistrer(reception, sessionController.getUtilisateurConnecte());
             info("Réception enregistrée.");
             reception = null;
+            commandeChoisieId = null;
             charger();
         } catch (MetierException e) {
             erreur(e.getMessage());
