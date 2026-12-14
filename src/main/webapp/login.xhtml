@@ -1,36 +1,55 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
-      xmlns:p="http://primefaces.org/ui">
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui"
+      lang="fr">
+<f:view locale="fr">
 <h:head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Connexion — NovaBuy</title>
+    <link rel="icon" type="image/svg+xml" href="#{request.contextPath}/jakarta.faces.resource/novabuy-logo.svg.xhtml?ln=images"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&amp;display=swap"/>
     <h:outputStylesheet library="css" name="app.css"/>
 </h:head>
 <h:body styleClass="login-body">
-    <div class="login-wrapper">
-        <div class="login-card">
-            <div class="login-brand-row">
-                <h:graphicImage library="images" name="novabuy-logo.svg" alt="NovaBuy" styleClass="app-logo-img"/>
-                <span class="login-brand-name">NovaBuy</span>
-                <span class="login-brand-tag">Gestion des Achats</span>
-            </div>
 
-            <div class="login-header">
-                <h1>Connexion</h1>
-                <p>Accédez à votre espace avec votre compte professionnel.</p>
-            </div>
+    <!-- Gauche : la trace d'un achat, de la demande au paiement -->
+    <section class="login-trace" aria-label="Le cycle d'un achat dans NovaBuy">
+        <div class="app-brand">
+            <h:graphicImage library="images" name="novabuy-logo.svg" alt="" styleClass="app-logo-img"/>
+            <span>NovaBuy</span>
+        </div>
+
+        <div>
+            <h1>Chaque achat, de la demande au paiement.</h1>
+            <p class="login-intro">
+                Demandes, validations, devis, commandes, réceptions et factures&#160;:
+                tout le cycle d'achat au même endroit, avec la trace de qui a fait quoi.
+            </p>
+        </div>
+    </section>
+
+    <!-- Droite : connexion -->
+    <main class="login-panneau">
+        <div class="login-form-zone">
+            <h2>Connexion</h2>
+            <p class="login-aide">Utilisez l'adresse e-mail de votre compte NovaBuy.</p>
 
             <h:form>
                 <p:messages showDetail="false" closable="true"/>
                 <div class="login-field">
                     <p:outputLabel for="email" value="E-mail"/>
                     <p:inputText id="email" value="#{sessionController.email}" required="true"
-                                 placeholder="nom@entreprise.local"/>
+                                 requiredMessage="Saisissez votre adresse e-mail."
+                                 placeholder="prenom.nom@entreprise.ci"/>
                 </div>
                 <div class="login-field">
                     <p:outputLabel for="mdp" value="Mot de passe"/>
                     <p:password id="mdp" value="#{sessionController.motDePasse}" required="true"
+                                requiredMessage="Saisissez votre mot de passe."
                                 toggleMask="true" feedback="false"/>
                 </div>
                 <p:commandButton value="Se connecter" icon="pi pi-sign-in"
@@ -38,9 +57,7 @@
                                  styleClass="login-submit-btn"/>
             </h:form>
         </div>
-        <div class="login-footer-note">
-            NovaBuy • Direction des Achats &amp; Finance
-        </div>
-    </div>
+    </main>
 </h:body>
+</f:view>
 </html>

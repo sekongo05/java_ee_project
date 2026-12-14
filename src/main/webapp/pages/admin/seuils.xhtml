@@ -4,59 +4,135 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">Seuils de validation — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Circuit de validation — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Paramètres</span><span class="sep">/</span><strong>Circuit de validation</strong></ui:define>
     <ui:define name="content">
-        <h2>Paramétrage des Seuils de Validation (FCFA)</h2>
-        <p:panel header="Créer ou modifier un seuil">
-            <h:form id="seuilForm">
-                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
-                    <p:outputLabel for="type" value="Type de document"/>
-                    <p:selectOneMenu id="type" value="#{adminController.seuilEnCours.typeDocument}" required="true">
-                        <f:selectItem itemLabel="Choisir un type" itemValue="" noSelectionOption="true"/>
-                        <f:selectItems value="#{adminController.typesDocument}" var="t" itemValue="#{t}" itemLabel="#{t}"/>
-                    </p:selectOneMenu>
-                    <p:outputLabel for="minimum" value="Montant minimum (FCFA)"/>
-                    <p:inputNumber id="minimum" value="#{adminController.seuilEnCours.montantMin}" required="true" minValue="0" decimalPlaces="2"/>
-                    <p:outputLabel for="maximum" value="Montant maximum (FCFA, vide = sans plafond)"/>
-                    <p:inputNumber id="maximum" value="#{adminController.seuilEnCours.montantMax}" minValue="0" decimalPlaces="2"/>
-                    <p:outputLabel for="niveau" value="Niveau de validation"/>
-                    <p:inputNumber id="niveau" value="#{adminController.seuilEnCours.niveau}" required="true" decimalPlaces="0" minValue="1"/>
-                    <p:outputLabel for="roleRequis" value="Rôle requis"/>
-                    <p:selectOneMenu id="roleRequis" value="#{adminController.seuilEnCours.roleRequis}" required="true">
-                        <f:selectItems value="#{adminController.roles}" var="r" itemValue="#{r}" itemLabel="#{r}"/>
-                    </p:selectOneMenu>
-                    <p:outputLabel for="quota" value="Nombre minimal de devis"/>
-                    <p:inputNumber id="quota" value="#{adminController.seuilEnCours.nbDevisMinimum}" required="true" decimalPlaces="0" minValue="1"/>
-                </p:panelGrid>
-                <p:commandButton value="Enregistrer le seuil" icon="pi pi-save" action="#{adminController.enregistrerSeuil}"
-                                 update="@form :seuilsForm:seuilsTable :globalMessages"/>
-                <p:commandButton value="Nouveau" icon="pi pi-plus" action="#{adminController.nouveauSeuil}"
-                                 process="@this" update="@form" styleClass="ui-button-secondary"/>
-            </h:form>
-        </p:panel>
-        <p:panel header="Seuils configurés" style="margin-top:1rem">
-            <h:form id="seuilsForm">
-                <p:dataTable id="seuilsTable" value="#{adminController.seuils}" var="s" emptyMessage="Aucun seuil">
-                    <p:column headerText="Document">#{s.typeDocument}</p:column>
-                    <p:column headerText="Montant min. (FCFA)">#{s.montantMin}</p:column>
-                    <p:column headerText="Montant max. (FCFA)">#{empty s.montantMax ? 'Sans plafond' : s.montantMax}</p:column>
-                    <p:column headerText="Niveau">#{s.niveau}</p:column>
-                    <p:column headerText="Rôle requis">#{s.roleRequis}</p:column>
-                    <p:column headerText="Devis minimum">#{s.nbDevisMinimum}</p:column>
-                    <p:column headerText="Actions">
-                        <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{adminController.editerSeuil(s)}"
-                                         process="@this" update=":seuilForm"/>
-                        <p:commandButton value="Supprimer" icon="pi pi-trash" styleClass="ui-button-danger"
-                                         action="#{adminController.supprimerSeuil(s)}" update="@form :globalMessages">
-                            <p:confirm header="Confirmer" message="Supprimer ce seuil de validation ?" icon="pi pi-exclamation-triangle"/>
-                        </p:commandButton>
+
+        <h:form id="seuilsForm">
+            <div class="page-head">
+                <span class="page-icon"><i class="pi pi-sitemap"/></span>
+                <div>
+                    <h1>Circuit de validation</h1>
+                    <p class="page-desc">
+                        Selon son montant, un document passe par un ou plusieurs niveaux de validation.
+                        Chaque seuil fixe une tranche de montant, le rôle qui valide et le nombre de devis exigés.
+                    </p>
+                </div>
+                <div class="page-actions">
+                    <p:commandButton value="Nouveau seuil" icon="pi pi-plus" action="#{adminController.nouveauSeuil}"
+                                     process="@this" update=":seuilForm" oncomplete="PF('dlgSeuil').show()"/>
+                </div>
+            </div>
+
+            <section class="card">
+                <p:dataTable id="seuilsTable" value="#{adminController.seuils}" var="s"
+                             emptyMessage="Aucun seuil : sans seuil, aucun document ne peut être validé. Créez-en un avec « Nouveau seuil ».">
+                    <p:column headerText="Document">
+                        <h:outputText value="#{statuts.libelle(s.typeDocument)}" style="font-weight: 600;"/>
+                    </p:column>
+                    <p:column headerText="Niveau">
+                        <span class="level is-current">N#{s.niveau}</span>
+                    </p:column>
+                    <p:column headerText="Tranche de montant">
+                        <h:outputText value="#{s.montantMin}" styleClass="amount"><f:convertNumber pattern="#,##0"/></h:outputText>
+                        <span class="muted"> à </span>
+                        <h:outputText value="#{s.montantMax}" styleClass="amount" rendered="#{not empty s.montantMax}">
+                            <f:convertNumber pattern="#,##0"/>
+                        </h:outputText>
+                        <h:outputText value="sans plafond" styleClass="muted" rendered="#{empty s.montantMax}"/>
+                        <span class="unit">FCFA</span>
+                    </p:column>
+                    <p:column headerText="Valideur">
+                        <h:outputText value="#{statuts.libelle(s.roleRequis)}"/>
+                    </p:column>
+                    <p:column headerText="Devis exigés" styleClass="num">
+                        <h:outputText value="#{s.nbDevisMinimum}"/>
+                    </p:column>
+                    <p:column styleClass="actions">
+                        <div class="row-actions">
+                            <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{adminController.editerSeuil(s)}"
+                                             process="@this" update=":seuilForm" oncomplete="PF('dlgSeuil').show()"/>
+                            <p:commandButton icon="pi pi-trash" title="Supprimer le seuil" styleClass="ui-button-danger"
+                                             action="#{adminController.supprimerSeuil(s)}" update="@form :globalMessages">
+                                <p:confirm header="Supprimer ce seuil ?"
+                                           message="Les prochains documents de cette tranche ne passeront plus par ce niveau de validation."
+                                           icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </div>
                     </p:column>
                 </p:dataTable>
-                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                    <p:commandButton value="Oui" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
-                    <p:commandButton value="Non" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
-                </p:confirmDialog>
+            </section>
+
+            <p:confirmDialog appendTo="@(body)" global="true" showEffect="fade" hideEffect="fade" width="440">
+                <p:commandButton value="Annuler" type="button" styleClass="ui-confirmdialog-no"/>
+                <p:commandButton value="Supprimer" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+            </p:confirmDialog>
+        </h:form>
+
+        <!-- Fiche seuil (pop-up) -->
+        <p:dialog appendTo="@(body)" widgetVar="dlgSeuil" modal="true" showHeader="false" width="560"
+                  resizable="false" draggable="false" responsive="true" closeOnEscape="true"
+                  showEffect="fade" hideEffect="fade">
+            <h:form id="seuilForm">
+                <div class="dialog-head">
+                    <div>
+                        <h3>#{empty adminController.seuilEnCours.id ? 'Nouveau seuil' : 'Modifier le seuil'}</h3>
+                        <p>Laissez le montant maximum vide pour une tranche sans plafond.</p>
+                    </div>
+                    <button type="button" class="icon-btn" aria-label="Fermer" onclick="PF('dlgSeuil').hide()">
+                        <i class="pi pi-times"/>
+                    </button>
+                </div>
+                <div class="form-stack">
+                    <div class="form-grid">
+                        <div class="field">
+                            <p:outputLabel for="type" value="Type de document"/>
+                            <p:selectOneMenu id="type" value="#{adminController.seuilEnCours.typeDocument}" required="true"
+                                             requiredMessage="Choisissez un type de document.">
+                                <f:selectItem itemLabel="Choisir un type" itemValue="" noSelectionOption="true"/>
+                                <f:selectItems value="#{adminController.typesDocument}" var="t" itemValue="#{t}"
+                                               itemLabel="#{statuts.libelle(t)}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="roleRequis" value="Rôle du valideur"/>
+                            <p:selectOneMenu id="roleRequis" value="#{adminController.seuilEnCours.roleRequis}" required="true">
+                                <f:selectItems value="#{adminController.roles}" var="r" itemValue="#{r}"
+                                               itemLabel="#{statuts.libelle(r)}"/>
+                            </p:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="minimum" value="Montant minimum (FCFA)"/>
+                            <p:inputNumber id="minimum" value="#{adminController.seuilEnCours.montantMin}" required="true"
+                                           minValue="0" decimalPlaces="2"/>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="maximum" value="Montant maximum (FCFA)"/>
+                            <p:inputNumber id="maximum" value="#{adminController.seuilEnCours.montantMax}"
+                                           minValue="0" decimalPlaces="2" placeholder="Sans plafond"/>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="niveau" value="Niveau"/>
+                            <p:inputNumber id="niveau" value="#{adminController.seuilEnCours.niveau}" required="true"
+                                           decimalPlaces="0" minValue="1"/>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="quota" value="Devis exigés"/>
+                            <p:inputNumber id="quota" value="#{adminController.seuilEnCours.nbDevisMinimum}" required="true"
+                                           decimalPlaces="0" minValue="1"/>
+                        </div>
+                    </div>
+                </div>
+                <h:outputText id="nbEtat" style="display: none;"
+                              value="#{facesContext.maximumSeverity != null and facesContext.maximumSeverity.ordinal ge 2}"/>
+                <div class="dialog-actions">
+                    <p:commandButton value="Annuler" type="button" styleClass="ui-button-secondary"
+                                     onclick="PF('dlgSeuil').hide()"/>
+                    <p:commandButton value="Enregistrer le seuil" icon="pi pi-save" action="#{adminController.enregistrerSeuil}"
+                                     update="@form :seuilsForm:seuilsTable :globalMessages"
+                                     oncomplete="nbFermerSiOk(args, 'dlgSeuil', 'seuilForm')"/>
+                </div>
             </h:form>
-        </p:panel>
+        </p:dialog>
     </ui:define>
 </ui:composition>

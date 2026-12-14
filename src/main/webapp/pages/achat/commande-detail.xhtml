@@ -9,56 +9,115 @@
         <f:viewAction action="#{commandeController.chargerDetail}" />
     </f:metadata>
 
-    <ui:define name="title">Détail Bon de Commande — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Bon de commande — NovaBuy</ui:define>
+    <ui:define name="crumb">
+        <span>Cycle d'achat</span><span class="sep">/</span>
+        <span>Bons de commande</span><span class="sep">/</span>
+        <strong>#{commandeController.commandeSelectionnee.numero}</strong>
+    </ui:define>
     <ui:define name="content">
-        <h2>Détail Bon de Commande</h2>
+
+        <h:link outcome="/pages/achat/commandes.xhtml" styleClass="back-link">
+            <i class="pi pi-arrow-left" aria-hidden="true"/> Bons de commande
+        </h:link>
 
         <h:form id="detailBcForm">
-            <p:messages id="messages" showDetail="false" closable="true" />
+            <h:panelGroup layout="block" styleClass="empty-state"
+                          rendered="#{commandeController.commandeSelectionnee == null}">
+                <i class="pi pi-search" aria-hidden="true"/>
+                <strong>Bon de commande introuvable</strong>
+                <p>Revenez à la liste des bons de commande et ouvrez-en un depuis le tableau.</p>
+            </h:panelGroup>
 
-            <p:panel rendered="#{commandeController.commandeSelectionnee != null}"
-                     header="BC #{commandeController.commandeSelectionnee.numero}">
-                <p:panelGrid columns="2" layout="flex" style="margin-bottom: 14px;">
-                    <h:outputText value="Fournisseur :" style="font-weight: bold;" />
-                    <h:outputText value="#{commandeController.commandeSelectionnee.fournisseurNom}" />
-
-                    <h:outputText value="Devis associé :" style="font-weight: bold;" />
-                    <h:outputText value="#{commandeController.commandeSelectionnee.devisNumero}" />
-
-                    <h:outputText value="Livraison prévue :" style="font-weight: bold;" />
-                    <h:outputText value="#{commandeController.commandeSelectionnee.dateLivraisonPrevue}" />
-
-                    <h:outputText value="Statut :" style="font-weight: bold;" />
-                    <p:tag value="#{commandeController.commandeSelectionnee.statut}" severity="info" />
-
-                    <h:outputText value="Montant Total TTC :" style="font-weight: bold;" />
-                    <h:outputText value="#{commandeController.commandeSelectionnee.montantTotal} FCFA" style="font-weight: bold;" />
-                </p:panelGrid>
-
-                <p:dataTable value="#{commandeController.commandeSelectionnee.lignes}" var="l" style="margin-bottom: 14px;">
-                    <p:column headerText="Article">
-                        <h:outputText value="#{l.articleReference} - #{l.articleDesignation}" />
-                    </p:column>
-                    <p:column headerText="Quantité">
-                        <h:outputText value="#{l.quantite}" />
-                    </p:column>
-                    <p:column headerText="Prix unitaire">
-                        <h:outputText value="#{l.prixUnitaire} FCFA" />
-                    </p:column>
-                    <p:column headerText="TVA %">
-                        <h:outputText value="#{l.tva} %" />
-                    </p:column>
-                    <p:column headerText="Sous-total TTC">
-                        <h:outputText value="#{l.sousTotalTTC} FCFA" />
-                    </p:column>
-                </p:dataTable>
-
-                <div style="display: flex; gap: 8px;">
-                    <p:button value="Retour" icon="pi pi-arrow-left" outcome="/pages/achat/commandes.xhtml" />
-                    <p:commandButton value="Exporter PDF Officiel" icon="pi pi-file-pdf" ajax="false"
-                                     action="#{commandeController.telechargerPdf(commandeController.commandeSelectionnee.id)}" />
+            <h:panelGroup layout="block" rendered="#{commandeController.commandeSelectionnee != null}">
+                <div class="page-head">
+                    <span class="page-icon"><i class="pi pi-shopping-cart"/></span>
+                    <div>
+                        <h1 style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                            #{commandeController.commandeSelectionnee.numero}
+                            <p:tag value="#{statuts.libelle(commandeController.commandeSelectionnee.statut)}"
+                                   severity="#{statuts.ton(commandeController.commandeSelectionnee.statut)}"/>
+                        </h1>
+                        <p class="page-desc">Bon de commande adressé à #{commandeController.commandeSelectionnee.fournisseurNom}.</p>
+                    </div>
+                    <div class="page-actions">
+                        <p:commandButton value="Exporter le PDF officiel" icon="pi pi-file-pdf" ajax="false"
+                                         action="#{commandeController.telechargerPdf(commandeController.commandeSelectionnee.id)}"/>
+                    </div>
                 </div>
-            </p:panel>
+
+                <div class="stack">
+                    <section class="card">
+                        <div class="card-body">
+                            <dl class="facts">
+                                <div>
+                                    <dt>Fournisseur</dt>
+                                    <dd>#{commandeController.commandeSelectionnee.fournisseurNom}</dd>
+                                </div>
+                                <div>
+                                    <dt>Devis d'origine</dt>
+                                    <dd class="doc-num">#{commandeController.commandeSelectionnee.devisNumero}</dd>
+                                </div>
+                                <div>
+                                    <dt>Livraison prévue</dt>
+                                    <dd>
+                                        <h:outputText value="#{commandeController.commandeSelectionnee.dateLivraisonPrevue}">
+                                            <f:convertDateTime type="localDate" pattern="dd/MM/yyyy"/>
+                                        </h:outputText>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt>Montant TTC</dt>
+                                    <dd>
+                                        <h:outputText value="#{commandeController.commandeSelectionnee.montantTotal}" styleClass="amount">
+                                            <f:convertNumber pattern="#,##0"/>
+                                        </h:outputText>
+                                        <span class="unit">FCFA</span>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card-head">
+                            <h3>Lignes commandées</h3>
+                        </div>
+                        <p:dataTable value="#{commandeController.commandeSelectionnee.lignes}" var="l"
+                                     emptyMessage="Ce bon de commande ne contient aucune ligne.">
+                            <p:column headerText="Article">
+                                <span class="doc-num">#{l.articleReference}</span>
+                                <div class="muted" style="font-size: 13px;">#{l.articleDesignation}</div>
+                            </p:column>
+                            <p:column headerText="Quantité" styleClass="num">
+                                <h:outputText value="#{l.quantite}"/>
+                            </p:column>
+                            <p:column headerText="Prix unitaire HT" styleClass="num">
+                                <h:outputText value="#{l.prixUnitaire}"><f:convertNumber pattern="#,##0.##"/></h:outputText>
+                            </p:column>
+                            <p:column headerText="TVA" styleClass="num">
+                                <h:outputText value="#{l.tva}"><f:convertNumber pattern="#,##0.##"/></h:outputText> %
+                            </p:column>
+                            <p:column headerText="Sous-total TTC" styleClass="num">
+                                <h:outputText value="#{l.sousTotalTTC}" styleClass="amount"><f:convertNumber pattern="#,##0.##"/></h:outputText>
+                                <span class="unit">FCFA</span>
+                            </p:column>
+                        </p:dataTable>
+                        <div class="card-foot">
+                            <span/>
+                            <div class="total-line">
+                                Total TTC
+                                <strong>
+                                    <h:outputText value="#{commandeController.commandeSelectionnee.montantTotal}">
+                                        <f:convertNumber pattern="#,##0"/>
+                                    </h:outputText>
+                                </strong>
+                                FCFA
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </h:panelGroup>
         </h:form>
     </ui:define>
 </ui:composition>

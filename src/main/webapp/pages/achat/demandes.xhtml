@@ -4,32 +4,38 @@
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">Demandes d'achat — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Demandes d'achat — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Cycle d'achat</span><span class="sep">/</span><strong>Demandes d'achat</strong></ui:define>
     <ui:define name="content">
         <f:metadata>
             <f:viewAction action="#{demandeAchatController.chargerListe}"/>
         </f:metadata>
 
-        <h2>Demandes d'Achat</h2>
+        <div class="page-head">
+            <span class="page-icon"><i class="pi pi-file-edit"/></span>
+            <div>
+                <h1>Demandes d'achat</h1>
+                <p class="page-desc">
+                    Exprimez un besoin, chiffrez-le et soumettez-le au circuit de validation.
+                    Un brouillon reste modifiable tant qu'il n'est pas soumis.
+                </p>
+            </div>
+            <div class="page-actions">
+                <p:button value="Nouvelle demande" icon="pi pi-plus" outcome="/pages/achat/demande-detail"/>
+            </div>
+        </div>
 
         <h:form id="formDemandes">
-            <div style="margin-bottom: 1rem;">
-                <p:button value="Nouvelle demande d'achat" icon="pi pi-plus"
-                          outcome="/pages/achat/demande-detail"/>
-            </div>
-
             <p:dataTable id="tableDemandes" value="#{demandeAchatController.demandes}" var="da"
-                         emptyMessage="Aucune demande d'achat." paginator="true" rows="10"
+                         emptyMessage="Aucune demande pour l'instant. Créez-en une avec « Nouvelle demande »."
+                         paginator="true" rows="10" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink}"
+                         currentPageReportTemplate="{startRecord}–{endRecord} sur {totalRecords}"
                          sortMode="single">
                 <p:column headerText="Numéro" sortBy="#{da.numero}" filterBy="#{da.numero}" filterMatchMode="contains">
                     <h:link outcome="/pages/achat/demande-detail" value="#{da.numero}">
                         <f:param name="id" value="#{da.id}"/>
                     </h:link>
-                </p:column>
-                <p:column headerText="Date" sortBy="#{da.dateCreation}">
-                    <h:outputText value="#{da.dateCreation}">
-                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
-                    </h:outputText>
                 </p:column>
                 <p:column headerText="Motif">
                     <h:outputText value="#{da.motif}"/>
@@ -37,29 +43,39 @@
                 <p:column headerText="Demandeur" sortBy="#{da.createurNom}">
                     <h:outputText value="#{da.createurNom}"/>
                 </p:column>
-                <p:column headerText="Montant (FCFA)" sortBy="#{da.montantTotal}" style="text-align: right;">
-                    <h:outputText value="#{da.montantTotal}">
-                        <f:convertNumber pattern="#,##0"/>
+                <p:column headerText="Créée le" sortBy="#{da.dateCreation}">
+                    <h:outputText value="#{da.dateCreation}" styleClass="muted">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy"/>
                     </h:outputText>
                 </p:column>
                 <p:column headerText="Statut" sortBy="#{da.statut}" filterBy="#{da.statut}" filterMatchMode="exact">
-                    <h:outputText value="#{da.statut}"/>
+                    <p:tag value="#{da.statutLibelle}" severity="#{da.statutSeverite}"/>
                 </p:column>
-                <p:column headerText="Actions">
-                    <p:button value="Ouvrir" outcome="/pages/achat/demande-detail">
-                        <f:param name="id" value="#{da.id}"/>
-                    </p:button>
-                    <p:commandButton value="Supprimer" icon="pi pi-trash" style="margin-left: 0.5rem;"
-                                     rendered="#{da.brouillon and demandeAchatController.estCreateur(da)}"
-                                     action="#{demandeAchatController.supprimer(da.id)}" ajax="false">
-                        <p:confirm header="Confirmation" message="Supprimer le brouillon #{da.numero} ?"/>
-                    </p:commandButton>
+                <p:column headerText="Montant" sortBy="#{da.montantTotal}" styleClass="num">
+                    <h:outputText value="#{da.montantTotal}" styleClass="amount">
+                        <f:convertNumber pattern="#,##0"/>
+                    </h:outputText>
+                    <span class="unit">FCFA</span>
+                </p:column>
+                <p:column styleClass="actions">
+                    <div class="row-actions">
+                        <p:button value="Ouvrir" outcome="/pages/achat/demande-detail">
+                            <f:param name="id" value="#{da.id}"/>
+                        </p:button>
+                        <p:commandButton icon="pi pi-trash" title="Supprimer le brouillon" styleClass="ui-button-danger"
+                                         rendered="#{da.brouillon and demandeAchatController.estCreateur(da)}"
+                                         action="#{demandeAchatController.supprimer(da.id)}" ajax="false">
+                            <p:confirm header="Supprimer le brouillon #{da.numero} ?"
+                                       message="Le brouillon et ses lignes seront définitivement supprimés."
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </div>
                 </p:column>
             </p:dataTable>
 
-            <p:confirmDialog global="true">
-                <p:commandButton value="Oui" type="button" styleClass="ui-confirmdialog-yes"/>
-                <p:commandButton value="Non" type="button" styleClass="ui-confirmdialog-no"/>
+            <p:confirmDialog appendTo="@(body)" global="true" showEffect="fade" hideEffect="fade" width="420">
+                <p:commandButton value="Annuler" type="button" styleClass="ui-confirmdialog-no"/>
+                <p:commandButton value="Supprimer" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
             </p:confirmDialog>
         </h:form>
     </ui:define>

@@ -1,26 +1,103 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:fn="jakarta.tags.functions"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">File À Valider — Mini-ERP Achats</ui:define>
+    <ui:define name="title">À valider — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Pilotage</span><span class="sep">/</span><strong>À valider</strong></ui:define>
     <ui:define name="content">
-        <h2>File « À Valider »</h2>
-        <h:form>
-            <div style="margin-bottom: 1rem;">
-                <p:outputLabel for="commentaire" value="Commentaire (obligatoire en cas de rejet) : "/>
-                <p:inputText id="commentaire" value="#{validationController.commentaire}" style="width: 320px;"/>
+
+        <div class="page-head">
+            <span class="page-icon"><i class="pi pi-check-square"/></span>
+            <div>
+                <h1>À valider</h1>
+                <p class="page-desc">
+                    Demandes d'achat et bons de commande qui attendent une décision.
+                    Vous ne pouvez pas statuer sur un document que vous avez créé.
+                </p>
             </div>
-            <p:dataTable value="#{validationController.enAttente}" var="v">
-                <p:column headerText="Document">#{v.document.numero}</p:column>
-                <p:column headerText="Niveau">N#{v.niveau}</p:column>
-                <p:column headerText="Montant (FCFA)">#{v.document.montantTotal}</p:column>
-                <p:column headerText="Décision">#{v.decision}</p:column>
-                <p:column headerText="Actions">
-                    <p:commandButton value="Approuver" action="#{validationController.approuver(v.id)}" update="@form"/>
-                    <p:commandButton value="Rejeter" action="#{validationController.rejeter(v.id)}" update="@form" style="margin-left: 0.5rem;"/>
-                </p:column>
-            </p:dataTable>
+        </div>
+
+        <h:form id="validationForm">
+            <!-- Barre de décision : le commentaire s'applique au document approuvé ou rejeté -->
+            <div class="decision-bar">
+                <div class="field">
+                    <p:outputLabel for="commentaire" value="Commentaire de décision"/>
+                    <p:inputText id="commentaire" value="#{validationController.commentaire}"
+                                 placeholder="Facultatif pour une approbation, obligatoire pour un rejet"/>
+                </div>
+                <div class="queue-count">
+                    <strong><h:outputText value="#{fn:length(validationController.enAttente)}"/></strong>
+                    en attente
+                </div>
+            </div>
+
+            <h:panelGroup layout="block" styleClass="empty-state" rendered="#{empty validationController.enAttente}">
+                <i class="pi pi-check" aria-hidden="true"/>
+                <strong>Rien à valider pour le moment</strong>
+                <p>Les demandes et bons de commande soumis apparaîtront ici dès qu'une décision sera attendue.</p>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="approval-list" rendered="#{not empty validationController.enAttente}">
+                <ui:repeat value="#{validationController.enAttente}" var="v">
+                    <ui:param name="estBc" value="#{fn:startsWith(v.document.numero, 'BC')}"/>
+                    <article class="approval">
+                        <span class="approval-icon #{estBc ? 'is-bc' : ''}" aria-hidden="true">
+                            <i class="pi #{estBc ? 'pi-shopping-cart' : 'pi-file-edit'}"/>
+                        </span>
+
+                        <div class="approval-doc">
+                            <span class="doc-num">#{v.document.numero}</span>
+                            <span class="muted">
+                                #{estBc ? 'Bon de commande' : 'Demande d’achat'} de #{v.document.creePar.nom},
+                                <h:outputText value="#{v.document.dateCreation}">
+                                    <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </span>
+                        </div>
+
+                        <div class="approval-levels">
+                            <div class="levels" aria-label="Niveau #{v.niveau} du circuit de validation">
+                                <span class="level #{v.niveau == 1 ? 'is-current' : ''}">N1</span>
+                                <span class="level #{v.niveau == 2 ? 'is-current' : ''}">N2</span>
+                                <span class="level #{v.niveau == 3 ? 'is-current' : ''}">N3</span>
+                            </div>
+                            <div class="levels-caption">Décision attendue au niveau #{v.niveau}</div>
+                        </div>
+
+                        <div class="approval-amount">
+                            <h:outputText value="#{v.document.montantTotal}" styleClass="amount">
+                                <f:convertNumber pattern="#,##0"/>
+                            </h:outputText>
+                            <span class="unit">FCFA</span>
+                            <div>
+                                <h:link outcome="#{estBc ? '/pages/achat/commande-detail' : '/pages/achat/demande-detail'}"
+                                        value="Consulter le document" style="font-size: 12.5px; font-weight: 500;">
+                                    <f:param name="id" value="#{v.document.id}"/>
+                                </h:link>
+                            </div>
+                        </div>
+
+                        <div class="approval-actions">
+                            <p:commandButton value="Rejeter" icon="pi pi-times" styleClass="ui-button-danger"
+                                             action="#{validationController.rejeter(v.id)}" update="@form">
+                                <p:confirm header="Rejeter #{v.document.numero} ?"
+                                           message="Le rejet est définitif et votre commentaire sera transmis au demandeur."
+                                           icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                            <p:commandButton value="Approuver" icon="pi pi-check" styleClass="ui-button-success"
+                                             action="#{validationController.approuver(v.id)}" update="@form"/>
+                        </div>
+                    </article>
+                </ui:repeat>
+            </h:panelGroup>
+
+            <p:confirmDialog appendTo="@(body)" global="true" showEffect="fade" hideEffect="fade" responsive="true" width="420">
+                <p:commandButton value="Annuler" type="button" styleClass="ui-confirmdialog-no"/>
+                <p:commandButton value="Rejeter" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+            </p:confirmDialog>
         </h:form>
     </ui:define>
 </ui:composition>

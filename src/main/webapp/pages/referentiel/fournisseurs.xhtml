@@ -4,45 +4,113 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">Fournisseurs — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Fournisseurs — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Référentiel</span><span class="sep">/</span><strong>Fournisseurs</strong></ui:define>
     <ui:define name="content">
-        <h2>Référentiel Fournisseurs</h2>
-        <p:panel header="Ajouter ou modifier un fournisseur">
-            <h:form id="fournisseurForm">
-                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
-                    <p:outputLabel for="raison" value="Raison sociale"/>
-                    <p:inputText id="raison" value="#{fournisseurController.fournisseurEnCours.raisonSociale}" required="true" maxlength="150"/>
-                    <p:outputLabel for="email" value="E-mail"/>
-                    <p:inputText id="email" value="#{fournisseurController.fournisseurEnCours.email}" maxlength="150"/>
-                    <p:outputLabel for="telephone" value="Téléphone"/>
-                    <p:inputText id="telephone" value="#{fournisseurController.fournisseurEnCours.telephone}" maxlength="40"/>
-                    <p:outputLabel for="statut" value="Statut"/>
-                    <p:selectOneMenu id="statut" value="#{fournisseurController.fournisseurEnCours.statut}" required="true">
-                        <f:selectItems value="#{fournisseurController.statuts}" var="st" itemValue="#{st}" itemLabel="#{st}"/>
-                    </p:selectOneMenu>
-                </p:panelGrid>
-                <p:commandButton value="Enregistrer" icon="pi pi-save" action="#{fournisseurController.enregistrer}"
-                                 update="@form fournisseursTable globalMessages"/>
-                <p:commandButton value="Nouveau" icon="pi pi-plus" action="#{fournisseurController.nouveau}"
-                                 process="@this" update="@form" styleClass="ui-button-secondary"/>
-            </h:form>
-        </p:panel>
-        <p:panel header="Fournisseurs" style="margin-top:1rem">
-            <h:form id="fournisseursForm">
-                <p:inputText value="#{fournisseurController.termeRecherche}" placeholder="Raison sociale, e-mail ou téléphone"/>
-                <p:commandButton value="Rechercher" icon="pi pi-search" action="#{fournisseurController.rechercher}"
-                                 process="@form" update="fournisseursTable"/>
-                <p:dataTable id="fournisseursTable" value="#{fournisseurController.fournisseurs}" var="f" emptyMessage="Aucun fournisseur">
-                    <p:column headerText="Raison sociale">#{f.raisonSociale}</p:column>
-                    <p:column headerText="E-mail">#{f.email}</p:column>
-                    <p:column headerText="Téléphone">#{f.telephone}</p:column>
-                    <p:column headerText="Statut">#{f.statut}</p:column>
-                    <p:column headerText="Actions">
+
+        <h:form id="fournisseursForm">
+            <div class="page-head">
+                <span class="page-icon"><i class="pi pi-building"/></span>
+                <div>
+                    <h1>Fournisseurs</h1>
+                    <p class="page-desc">
+                        Annuaire des fournisseurs. Un fournisseur suspendu ou inactif ne peut plus recevoir
+                        de demande de devis ni de bon de commande.
+                    </p>
+                </div>
+                <div class="page-actions">
+                    <p:commandButton value="Nouveau fournisseur" icon="pi pi-plus" action="#{fournisseurController.nouveau}"
+                                     process="@this" update=":fournisseurForm" oncomplete="PF('dlgFournisseur').show()"/>
+                </div>
+            </div>
+
+            <section class="card">
+                <div class="toolbar">
+                    <div class="search">
+                        <i class="pi pi-search" aria-hidden="true"/>
+                        <p:inputText value="#{fournisseurController.termeRecherche}"
+                                     placeholder="Rechercher par raison sociale, e-mail ou téléphone"/>
+                    </div>
+                    <p:commandButton value="Rechercher" styleClass="ui-button-secondary"
+                                     action="#{fournisseurController.rechercher}"
+                                     process="@form" update="fournisseursTable"/>
+                </div>
+                <p:dataTable id="fournisseursTable" value="#{fournisseurController.fournisseurs}" var="f"
+                             emptyMessage="Aucun fournisseur ne correspond. Ajoutez-en un avec « Nouveau fournisseur ».">
+                    <p:column headerText="Fournisseur">
+                        <div style="display: flex; align-items: center; gap: 0.7rem;">
+                            <span class="avatar is-square">#{statuts.initiales(f.raisonSociale)}</span>
+                            <strong style="font-weight: 600;">#{f.raisonSociale}</strong>
+                        </div>
+                    </p:column>
+                    <p:column headerText="E-mail">
+                        <h:outputText value="#{f.email}"/>
+                    </p:column>
+                    <p:column headerText="Téléphone">
+                        <h:outputText value="#{f.telephone}" styleClass="muted"/>
+                    </p:column>
+                    <p:column headerText="Statut">
+                        <p:tag value="#{statuts.libelle(f.statut)}" severity="#{statuts.ton(f.statut)}"/>
+                    </p:column>
+                    <p:column styleClass="actions">
                         <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{fournisseurController.editer(f)}"
-                                         process="@this" update=":fournisseurForm"/>
+                                         process="@this" update=":fournisseurForm" oncomplete="PF('dlgFournisseur').show()"/>
                     </p:column>
                 </p:dataTable>
+            </section>
+        </h:form>
+
+        <!-- Fiche fournisseur (pop-up) -->
+        <p:dialog appendTo="@(body)" widgetVar="dlgFournisseur" modal="true" showHeader="false" width="520"
+                  resizable="false" draggable="false" responsive="true" closeOnEscape="true"
+                  showEffect="fade" hideEffect="fade">
+            <h:form id="fournisseurForm">
+                <div class="dialog-head">
+                    <div>
+                        <h3>#{empty fournisseurController.fournisseurEnCours.id ? 'Nouveau fournisseur' : 'Modifier le fournisseur'}</h3>
+                        <p>Les champs marqués d'un astérisque sont obligatoires.</p>
+                    </div>
+                    <button type="button" class="icon-btn" aria-label="Fermer" onclick="PF('dlgFournisseur').hide()">
+                        <i class="pi pi-times"/>
+                    </button>
+                </div>
+                <div class="form-stack">
+                    <div class="field">
+                        <p:outputLabel for="raison" value="Raison sociale"/>
+                        <p:inputText id="raison" value="#{fournisseurController.fournisseurEnCours.raisonSociale}"
+                                     required="true" requiredMessage="La raison sociale est obligatoire." maxlength="150"/>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <p:outputLabel for="email" value="E-mail"/>
+                            <p:inputText id="email" value="#{fournisseurController.fournisseurEnCours.email}"
+                                         maxlength="150" placeholder="contact@fournisseur.ci"/>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="telephone" value="Téléphone"/>
+                            <p:inputText id="telephone" value="#{fournisseurController.fournisseurEnCours.telephone}"
+                                         maxlength="40" placeholder="+225 …"/>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="statut" value="Statut"/>
+                        <p:selectOneMenu id="statut" value="#{fournisseurController.fournisseurEnCours.statut}" required="true">
+                            <f:selectItems value="#{fournisseurController.statuts}" var="st" itemValue="#{st}"
+                                           itemLabel="#{statuts.libelle(st)}"/>
+                        </p:selectOneMenu>
+                        <span class="field-hint">Seuls les fournisseurs actifs peuvent recevoir devis et commandes.</span>
+                    </div>
+                </div>
+                <h:outputText id="nbEtat" style="display: none;"
+                              value="#{facesContext.maximumSeverity != null and facesContext.maximumSeverity.ordinal ge 2}"/>
+                <div class="dialog-actions">
+                    <p:commandButton value="Annuler" type="button" styleClass="ui-button-secondary"
+                                     onclick="PF('dlgFournisseur').hide()"/>
+                    <p:commandButton value="Enregistrer" icon="pi pi-save" action="#{fournisseurController.enregistrer}"
+                                     update="@form :fournisseursForm:fournisseursTable :globalMessages"
+                                     oncomplete="nbFermerSiOk(args, 'dlgFournisseur', 'fournisseurForm')"/>
+                </div>
             </h:form>
-        </p:panel>
+        </p:dialog>
     </ui:define>
 </ui:composition>

@@ -21,8 +21,7 @@ public class CommandeRepository {
                                 + "JOIN FETCH b.fournisseur "
                                 + "JOIN FETCH b.devis "
                                 + "JOIN FETCH b.creePar "
-                                + "LEFT JOIN FETCH b.lignes l "
-                                + "LEFT JOIN FETCH l.article "
+                                + "LEFT JOIN FETCH b.lignes "
                                 + "WHERE b.id = :id",
                         BonCommande.class)
                 .setParameter("id", id)

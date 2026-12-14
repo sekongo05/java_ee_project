@@ -2,52 +2,125 @@
                 xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui">
-    <ui:define name="title">Articles — Mini-ERP Achats</ui:define>
+    <ui:define name="title">Articles — NovaBuy</ui:define>
+    <ui:define name="crumb"><span>Référentiel</span><span class="sep">/</span><strong>Articles</strong></ui:define>
     <ui:define name="content">
-        <h2>Catalogue d'Articles</h2>
-        <p:panel header="Ajouter ou modifier un article">
-            <h:form id="articleForm">
-                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid">
-                    <p:outputLabel for="reference" value="Référence"/>
-                    <p:inputText id="reference" value="#{articleController.articleEnCours.reference}" required="true" maxlength="60"/>
-                    <p:outputLabel for="designation" value="Désignation"/>
-                    <p:inputText id="designation" value="#{articleController.articleEnCours.designation}" required="true" maxlength="200"/>
-                    <p:outputLabel for="unite" value="Unité"/>
-                    <p:inputText id="unite" value="#{articleController.articleEnCours.unite}" required="true" maxlength="30"/>
-                    <p:outputLabel for="prix" value="Prix indicatif (FCFA)"/>
-                    <p:inputNumber id="prix" value="#{articleController.articleEnCours.prixIndicatif}" minValue="0" decimalPlaces="2"/>
-                </p:panelGrid>
-                <p:commandButton value="Enregistrer" icon="pi pi-save" action="#{articleController.enregistrer}"
-                                 update="@form :articlesForm:articlesTable :globalMessages"/>
-                <p:commandButton value="Nouveau" icon="pi pi-plus" action="#{articleController.nouveau}"
-                                 process="@this" update="@form" styleClass="ui-button-secondary"/>
-            </h:form>
-        </p:panel>
-        <p:panel header="Catalogue" style="margin-top:1rem">
-            <h:form id="articlesForm">
-                <p:inputText value="#{articleController.termeRecherche}" placeholder="Référence ou désignation"/>
-                <p:commandButton value="Rechercher" icon="pi pi-search" action="#{articleController.rechercher}"
-                                 process="@form" update="articlesTable"/>
-                <p:dataTable id="articlesTable" value="#{articleController.articles}" var="a" emptyMessage="Aucun article">
-                    <p:column headerText="Référence">#{a.reference}</p:column>
-                    <p:column headerText="Désignation">#{a.designation}</p:column>
-                    <p:column headerText="Unité">#{a.unite}</p:column>
-                    <p:column headerText="Prix indicatif (FCFA)">#{a.prixIndicatif}</p:column>
-                    <p:column headerText="Actions">
-                        <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{articleController.editer(a)}"
-                                         process="@this" update=":articleForm"/>
-                        <p:commandButton value="Supprimer" icon="pi pi-trash" styleClass="ui-button-danger"
-                                         action="#{articleController.supprimer(a)}" update="@form globalMessages">
-                            <p:confirm header="Confirmer" message="Supprimer cet article ?" icon="pi pi-exclamation-triangle"/>
-                        </p:commandButton>
+
+        <h:form id="articlesForm">
+            <div class="page-head">
+                <span class="page-icon"><i class="pi pi-box"/></span>
+                <div>
+                    <h1>Catalogue d'articles</h1>
+                    <p class="page-desc">
+                        Les articles proposés dans les demandes d'achat et les devis.
+                        Le prix indicatif sert de première estimation lors de la saisie d'une demande.
+                    </p>
+                </div>
+                <div class="page-actions">
+                    <p:commandButton value="Nouvel article" icon="pi pi-plus" action="#{articleController.nouveau}"
+                                     process="@this" update=":articleForm" oncomplete="PF('dlgArticle').show()"/>
+                </div>
+            </div>
+
+            <section class="card">
+                <div class="toolbar">
+                    <div class="search">
+                        <i class="pi pi-search" aria-hidden="true"/>
+                        <p:inputText value="#{articleController.termeRecherche}" placeholder="Rechercher par référence ou désignation"/>
+                    </div>
+                    <p:commandButton value="Rechercher" styleClass="ui-button-secondary"
+                                     action="#{articleController.rechercher}"
+                                     process="@form" update="articlesTable"/>
+                </div>
+                <p:dataTable id="articlesTable" value="#{articleController.articles}" var="a"
+                             emptyMessage="Aucun article ne correspond. Créez-en un avec « Nouvel article ».">
+                    <p:column headerText="Référence">
+                        <span class="doc-num">#{a.reference}</span>
+                    </p:column>
+                    <p:column headerText="Désignation">
+                        <h:outputText value="#{a.designation}"/>
+                    </p:column>
+                    <p:column headerText="Unité">
+                        <h:outputText value="#{a.unite}" styleClass="muted"/>
+                    </p:column>
+                    <p:column headerText="Prix indicatif" styleClass="num">
+                        <h:outputText value="#{a.prixIndicatif}" styleClass="amount"><f:convertNumber pattern="#,##0.##"/></h:outputText>
+                        <span class="unit">FCFA</span>
+                    </p:column>
+                    <p:column styleClass="actions">
+                        <div class="row-actions">
+                            <p:commandButton value="Modifier" icon="pi pi-pencil" action="#{articleController.editer(a)}"
+                                             process="@this" update=":articleForm" oncomplete="PF('dlgArticle').show()"/>
+                            <p:commandButton icon="pi pi-trash" title="Supprimer l'article" styleClass="ui-button-danger"
+                                             action="#{articleController.supprimer(a)}" update="@form globalMessages">
+                                <p:confirm header="Supprimer l'article #{a.reference} ?"
+                                           message="Il ne sera plus proposé dans les demandes et les devis."
+                                           icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </div>
                     </p:column>
                 </p:dataTable>
-                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                    <p:commandButton value="Oui" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
-                    <p:commandButton value="Non" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
-                </p:confirmDialog>
+            </section>
+
+            <p:confirmDialog appendTo="@(body)" global="true" showEffect="fade" hideEffect="fade" width="420">
+                <p:commandButton value="Annuler" type="button" styleClass="ui-confirmdialog-no"/>
+                <p:commandButton value="Supprimer" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
+            </p:confirmDialog>
+        </h:form>
+
+        <!-- Fiche article (pop-up) -->
+        <p:dialog appendTo="@(body)" widgetVar="dlgArticle" modal="true" showHeader="false" width="520"
+                  resizable="false" draggable="false" responsive="true" closeOnEscape="true"
+                  showEffect="fade" hideEffect="fade">
+            <h:form id="articleForm">
+                <div class="dialog-head">
+                    <div>
+                        <h3>#{empty articleController.articleEnCours.id ? 'Nouvel article' : 'Modifier l’article'}</h3>
+                        <p>La référence doit être unique dans le catalogue.</p>
+                    </div>
+                    <button type="button" class="icon-btn" aria-label="Fermer" onclick="PF('dlgArticle').hide()">
+                        <i class="pi pi-times"/>
+                    </button>
+                </div>
+                <div class="form-stack">
+                    <div class="field">
+                        <p:outputLabel for="reference" value="Référence"/>
+                        <p:inputText id="reference" value="#{articleController.articleEnCours.reference}"
+                                     required="true" requiredMessage="La référence est obligatoire." maxlength="60"
+                                     placeholder="PAP-A4"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="designation" value="Désignation"/>
+                        <p:inputText id="designation" value="#{articleController.articleEnCours.designation}"
+                                     required="true" requiredMessage="La désignation est obligatoire." maxlength="200"
+                                     placeholder="Ramette de papier A4"/>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <p:outputLabel for="unite" value="Unité"/>
+                            <p:inputText id="unite" value="#{articleController.articleEnCours.unite}"
+                                         required="true" requiredMessage="L'unité est obligatoire." maxlength="30"
+                                         placeholder="Carton"/>
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="prix" value="Prix indicatif (FCFA)"/>
+                            <p:inputNumber id="prix" value="#{articleController.articleEnCours.prixIndicatif}"
+                                           minValue="0" decimalPlaces="2"/>
+                        </div>
+                    </div>
+                </div>
+                <h:outputText id="nbEtat" style="display: none;"
+                              value="#{facesContext.maximumSeverity != null and facesContext.maximumSeverity.ordinal ge 2}"/>
+                <div class="dialog-actions">
+                    <p:commandButton value="Annuler" type="button" styleClass="ui-button-secondary"
+                                     onclick="PF('dlgArticle').hide()"/>
+                    <p:commandButton value="Enregistrer" icon="pi pi-save" action="#{articleController.enregistrer}"
+                                     update="@form :articlesForm:articlesTable :globalMessages"
+                                     oncomplete="nbFermerSiOk(args, 'dlgArticle', 'articleForm')"/>
+                </div>
             </h:form>
-        </p:panel>
+        </p:dialog>
     </ui:define>
 </ui:composition>

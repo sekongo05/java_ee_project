@@ -33,6 +33,7 @@ public class DashboardController implements Serializable {
 
     private List<IndicateurDTO> indicateurs = List.of();
     private List<DemandeAchatDTO> dernieresDemandes = List.of();
+    private List<IndicateurDTO> pipeline = List.of();
 
     @PostConstruct
     public void init() {
@@ -40,6 +41,7 @@ public class DashboardController implements Serializable {
         try {
             indicateurs = dashboardService.indicateursPour(utilisateur);
             dernieresDemandes = dashboardService.dernieresDemandesDe(utilisateur);
+            pipeline = dashboardService.pipeline(utilisateur);
         } catch (MetierException e) {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), ""));
@@ -48,6 +50,10 @@ public class DashboardController implements Serializable {
 
     public List<IndicateurDTO> getIndicateurs() {
         return indicateurs;
+    }
+
+    public List<IndicateurDTO> getPipeline() {
+        return pipeline;
     }
 
     public List<DemandeAchatDTO> getDernieresDemandes() {
