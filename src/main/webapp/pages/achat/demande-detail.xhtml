@@ -1,9 +1,124 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
     <ui:define name="title">Détail Demande d'Achat — Mini-ERP Achats</ui:define>
     <ui:define name="content">
+        <f:metadata>
+            <f:viewParam name="id" value="#{demandeAchatController.demandeId}"/>
+            <f:viewAction action="#{demandeAchatController.chargerDetail}"/>
+        </f:metadata>
+
         <h2>Détail de la Demande d'Achat</h2>
-        <!-- TODO (Cherif) : Implémenter la saisie des lignes et le détail d'une DA (F04) -->
+        <h:link outcome="/pages/achat/demandes" value="&#8592; Retour à la liste"/>
+
+        <h:form id="formDemande" rendered="#{demandeAchatController.demande != null}"
+                style="margin-top: 1rem;">
+
+            <!-- En-tête -->
+            <p:panel header="En-tête">
+                <h:panelGrid columns="2" cellpadding="5">
+                    <h:outputText value="Numéro :"/>
+                    <h:outputText value="#{demandeAchatController.demande.nouvelle ? '(attribué à l’enregistrement)' : demandeAchatController.demande.numero}"/>
+
+                    <h:outputText value="Statut :" rendered="#{not demandeAchatController.demande.nouvelle}"/>
+                    <h:outputText value="#{demandeAchatController.demande.statut}" rendered="#{not demandeAchatController.demande.nouvelle}"/>
+
+                    <h:outputText value="Demandeur :" rendered="#{not demandeAchatController.demande.nouvelle}"/>
+                    <h:outputText value="#{demandeAchatController.demande.createurNom}" rendered="#{not demandeAchatController.demande.nouvelle}"/>
+
+                    <h:outputText value="Date de création :" rendered="#{not demandeAchatController.demande.nouvelle}"/>
+                    <h:outputText value="#{demandeAchatController.demande.dateCreation}" rendered="#{not demandeAchatController.demande.nouvelle}">
+                        <f:convertDateTime type="localDateTime" pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+
+                    <p:outputLabel for="motif" value="Motif :"/>
+                    <p:inputTextarea id="motif" value="#{demandeAchatController.demande.motif}" rows="3" cols="60" maxlength="500"
+                                     required="true" requiredMessage="Le motif est obligatoire."
+                                     readonly="#{not demandeAchatController.modifiable}"/>
+                </h:panelGrid>
+            </p:panel>
+
+            <!-- Ajout d'une ligne -->
+            <p:panel id="panelAjout" header="Ajouter une ligne" rendered="#{demandeAchatController.modifiable}" style="margin-top: 1rem;">
+                <h:panelGrid columns="5" cellpadding="5">
+                    <p:outputLabel for="article" value="Article"/>
+                    <p:outputLabel for="quantite" value="Quantité"/>
+                    <p:outputLabel for="prix" value="Prix estimé (FCFA)"/>
+                    <p:outputLabel for="observation" value="Observation"/>
+                    <h:outputText value=""/>
+
+                    <p:selectOneMenu id="article" value="#{demandeAchatController.nouvelleLigne.articleId}"
+                                     filter="true" filterMatchMode="contains" style="width: 260px;">
+                        <f:selectItem itemLabel="— Sélectionner —" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{demandeAchatController.articles}" var="a"
+                                       itemValue="#{a.id}" itemLabel="#{a.reference} — #{a.designation}"/>
+                        <p:ajax listener="#{demandeAchatController.onArticleChange}" process="@this" update="prix"/>
+                    </p:selectOneMenu>
+                    <p:inputNumber id="quantite" value="#{demandeAchatController.nouvelleLigne.quantite}"
+                                   decimalPlaces="0" minValue="1"/>
+                    <p:inputNumber id="prix" value="#{demandeAchatController.nouvelleLigne.prixEstime}"
+                                   decimalPlaces="2" minValue="0"/>
+                    <p:inputText id="observation" value="#{demandeAchatController.nouvelleLigne.observation}"
+                                 maxlength="300"/>
+                    <p:commandButton value="Ajouter" icon="pi pi-plus"
+                                     action="#{demandeAchatController.ajouterLigne}"
+                                     process="panelAjout" update="panelAjout tableLignes montantTotal globalMessages"/>
+                </h:panelGrid>
+            </p:panel>
+
+            <!-- Lignes -->
+            <p:dataTable id="tableLignes" value="#{demandeAchatController.demande.lignes}" var="l" style="margin-top: 1rem;"
+                         emptyMessage="Aucune ligne saisie.">
+                <p:column headerText="Référence"><h:outputText value="#{l.articleReference}"/></p:column>
+                <p:column headerText="Désignation"><h:outputText value="#{l.articleDesignation}"/></p:column>
+                <p:column headerText="Unité"><h:outputText value="#{l.articleUnite}"/></p:column>
+                <p:column headerText="Quantité" style="text-align: right;"><h:outputText value="#{l.quantite}"/></p:column>
+                <p:column headerText="Prix estimé (FCFA)" style="text-align: right;">
+                    <h:outputText value="#{l.prixEstime}"><f:convertNumber pattern="#,##0.##"/></h:outputText>
+                </p:column>
+                <p:column headerText="Montant (FCFA)" style="text-align: right;">
+                    <h:outputText value="#{l.montantLigne}"><f:convertNumber pattern="#,##0.##"/></h:outputText>
+                </p:column>
+                <p:column headerText="Observation"><h:outputText value="#{l.observation}"/></p:column>
+                <p:column headerText="" rendered="#{demandeAchatController.modifiable}">
+                    <p:commandButton icon="pi pi-times" title="Retirer la ligne"
+                                     action="#{demandeAchatController.retirerLigne(l)}"
+                                     process="@this" update="tableLignes montantTotal"/>
+                </p:column>
+            </p:dataTable>
+
+            <h3>
+                Montant total estimé :
+                <h:outputText id="montantTotal" value="#{demandeAchatController.montantTotalSaisi}">
+                    <f:convertNumber pattern="#,##0.##"/>
+                </h:outputText>
+                FCFA
+            </h3>
+
+            <!-- Actions -->
+            <div style="margin-top: 1rem;">
+                <p:commandButton value="Enregistrer le brouillon" icon="pi pi-save" rendered="#{demandeAchatController.modifiable}"
+                                 action="#{demandeAchatController.enregistrer}" ajax="false"/>
+                <p:commandButton value="Soumettre à validation" icon="pi pi-send" style="margin-left: 0.5rem;"
+                                 rendered="#{demandeAchatController.soumettable}"
+                                 action="#{demandeAchatController.soumettre}" ajax="false" immediate="true">
+                    <p:confirm header="Confirmation"
+                               message="Soumettre la demande ? Elle ne sera plus modifiable. Pensez à enregistrer vos modifications avant."/>
+                </p:commandButton>
+                <p:commandButton value="Supprimer" icon="pi pi-trash" style="margin-left: 0.5rem;"
+                                 rendered="#{demandeAchatController.soumettable}"
+                                 action="#{demandeAchatController.supprimer}" ajax="false" immediate="true">
+                    <p:confirm header="Confirmation" message="Supprimer définitivement ce brouillon ?"/>
+                </p:commandButton>
+            </div>
+
+            <p:confirmDialog global="true">
+                <p:commandButton value="Oui" type="button" styleClass="ui-confirmdialog-yes"/>
+                <p:commandButton value="Non" type="button" styleClass="ui-confirmdialog-no"/>
+            </p:confirmDialog>
+        </h:form>
     </ui:define>
 </ui:composition>
