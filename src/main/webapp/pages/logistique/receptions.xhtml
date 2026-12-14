@@ -1,9 +1,93 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui">
+
     <ui:define name="title">Réceptions — Mini-ERP Achats</ui:define>
+
     <ui:define name="content">
         <h2>Réceptions Marchandises</h2>
-        <!-- TODO (Ashley) : Implémenter la saisie et la liste des bons de réception (F08) -->
+
+        <!-- Liste des réceptions -->
+        <h:form id="formListe">
+            <p:commandButton value="Nouvelle réception" icon="pi pi-plus"
+                             actionListener="#{receptionController.nouvelle}"
+                             update=":formSaisie" oncomplete="PF('dlgRec').show()"/>
+
+            <p:dataTable id="tabReceptions" var="r" value="#{receptionController.receptions}"
+                         paginator="true" rows="10" emptyMessage="Aucune réception"
+                         style="margin-top:1rem">
+                <p:column headerText="N°">
+                    <h:outputText value="#{r.numero}"/>
+                </p:column>
+                <p:column headerText="Commande">
+                    <h:outputText value="#{r.commandeNumero}"/>
+                </p:column>
+                <p:column headerText="Date">
+                    <h:outputText value="#{r.dateReception}"/>
+                </p:column>
+                <p:column headerText="Type">
+                    <p:tag value="#{r.statut}"
+                           severity="#{r.statut eq 'TOTALE' ? 'success' : 'warning'}"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <!-- Saisie d'une réception -->
+        <p:dialog header="Nouvelle réception" widgetVar="dlgRec" modal="true"
+                  resizable="false" width="750">
+            <h:form id="formSaisie">
+
+                <h:panelGrid columns="2" cellpadding="5">
+                    <p:outputLabel for="cmd" value="Commande"/>
+                    <p:selectOneMenu id="cmd" value="#{receptionController.commandeChoisieId}">
+                        <f:selectItem itemLabel="Choisir une commande..." itemValue="#{null}"
+                                      noSelectionOption="true"/>
+                        <f:selectItems value="#{receptionController.commandes}" var="c"
+                                       itemLabel="#{c.numero}" itemValue="#{c.id}"/>
+                        <p:ajax listener="#{receptionController.choisirCommande}" update="detail"/>
+                    </p:selectOneMenu>
+                </h:panelGrid>
+
+                <h:panelGroup id="detail">
+                    <p:panel rendered="#{receptionController.reception != null}">
+
+                        <h:panelGrid columns="2" cellpadding="5">
+                            <p:outputLabel for="date" value="Date de réception"/>
+                            <p:datePicker id="date" pattern="dd/MM/yyyy"
+                                          value="#{receptionController.reception.dateReception}"/>
+                        </h:panelGrid>
+
+                        <p:dataTable var="l" value="#{receptionController.reception.lignes}">
+                            <p:column headerText="Article">
+                                <h:outputText value="#{l.article}"/>
+                            </p:column>
+                            <p:column headerText="Commandé">
+                                <h:outputText value="#{l.quantiteCommandee}"/>
+                            </p:column>
+                            <p:column headerText="Déjà reçu">
+                                <h:outputText value="#{l.quantiteDejaRecue}"/>
+                            </p:column>
+                            <p:column headerText="Reçu maintenant">
+                                <p:inputNumber value="#{l.quantiteRecue}"
+                                               decimalPlaces="0" minValue="0"/>
+                            </p:column>
+                        </p:dataTable>
+
+                        <p:inputTextarea value="#{receptionController.reception.commentaire}"
+                                         placeholder="Commentaire (facultatif)"
+                                         rows="2" style="width:100%;margin-top:1rem"/>
+
+                        <p:commandButton value="Enregistrer" icon="pi pi-check"
+                                         action="#{receptionController.enregistrer}"
+                                         update=":formListe :formSaisie :globalMessages"
+                                         oncomplete="if(!args.validationFailed) PF('dlgRec').hide()"
+                                         style="margin-top:1rem"/>
+                    </p:panel>
+                </h:panelGroup>
+            </h:form>
+        </p:dialog>
     </ui:define>
 </ui:composition>
