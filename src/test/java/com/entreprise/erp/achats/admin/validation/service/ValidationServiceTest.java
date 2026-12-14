@@ -27,6 +27,7 @@ import com.entreprise.erp.achats.admin.validation.entity.Validation;
 import com.entreprise.erp.achats.admin.validation.repository.ValidationRepository;
 import com.entreprise.erp.achats.socle.config.MetierException;
 import com.entreprise.erp.achats.socle.entity.enums.Decision;
+import com.entreprise.erp.achats.socle.entity.enums.StatutDA;
 import com.entreprise.erp.achats.socle.entity.enums.TypeDocument;
 
 import jakarta.enterprise.event.Event;
@@ -62,6 +63,7 @@ class ValidationServiceTest {
         document.setId(10L);
         document.setNumero("DA-2026-0001");
         document.setMontantTotal(new BigDecimal("500000"));
+        document.setStatut(StatutDA.EN_VALIDATION);
         document.setCreePar(createur);
 
         validation = new Validation();
@@ -92,13 +94,45 @@ class ValidationServiceTest {
     @Test
     void statuer_approuve_enregistreEtEmetAudit() {
         when(validationRepository.findById(100L)).thenReturn(validation);
+        when(validationRepository.findByDocument(10L)).thenReturn(List.of(validation));
 
         validationService.statuer(100L, Decision.APPROUVE, "OK", valideur);
 
         assertEquals(Decision.APPROUVE, validation.getDecision());
         assertEquals(valideur, validation.getValideur());
         assertNotNull(validation.getDateDecision());
+        assertEquals(StatutDA.VALIDEE, document.getStatut());
         verify(validationRepository).save(validation);
+        verify(validationRepository).updateDocument(document);
+        verify(auditEvent).fire(any(AuditEvent.class));
+    }
+
+    @Test
+    void statuer_approuvePartiel_conserveStatutEnValidation() {
+        Validation etape2 = new Validation();
+        etape2.setId(101L);
+        etape2.setNiveau(2);
+        etape2.setDocument(document);
+        etape2.setDecision(Decision.EN_ATTENTE);
+
+        when(validationRepository.findById(100L)).thenReturn(validation);
+        when(validationRepository.findByDocument(10L)).thenReturn(List.of(validation, etape2));
+
+        validationService.statuer(100L, Decision.APPROUVE, "OK niveau 1", valideur);
+
+        assertEquals(StatutDA.EN_VALIDATION, document.getStatut());
+        verify(validationRepository, never()).updateDocument(any());
+    }
+
+    @Test
+    void statuer_rejetAvecCommentaire_passeDemandeEnRejetee() {
+        when(validationRepository.findById(100L)).thenReturn(validation);
+
+        validationService.statuer(100L, Decision.REJETE, "Budget insuffisant", valideur);
+
+        assertEquals(Decision.REJETE, validation.getDecision());
+        assertEquals(StatutDA.REJETEE, document.getStatut());
+        verify(validationRepository).updateDocument(document);
         verify(auditEvent).fire(any(AuditEvent.class));
     }
 

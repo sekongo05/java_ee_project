@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.entreprise.erp.achats.admin.validation.entity.SeuilValidation;
 import com.entreprise.erp.achats.admin.validation.entity.Validation;
+import com.entreprise.erp.achats.socle.entity.DocumentValidable;
 import com.entreprise.erp.achats.socle.entity.enums.Decision;
 import com.entreprise.erp.achats.socle.entity.enums.TypeDocument;
 
@@ -43,6 +44,10 @@ public class ValidationRepository {
             return validation;
         }
         return em.merge(validation);
+    }
+
+    public DocumentValidable updateDocument(DocumentValidable document) {
+        return em.merge(document);
     }
 
     public List<SeuilValidation> findSeuilsByType(TypeDocument type) {
