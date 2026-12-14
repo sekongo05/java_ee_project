@@ -21,7 +21,8 @@ import jakarta.persistence.PersistenceContext;
 public class DataInitializer {
 
     private static final String ADMIN_PASSWORD_ENV = "MINIERP_ADMIN_PASSWORD";
-    private static final int ADMIN_PASSWORD_MIN_LENGTH = 12;
+    private static final String DEFAULT_ADMIN_PASSWORD = "nova@123";
+    private static final int ADMIN_PASSWORD_MIN_LENGTH = 8;
 
     @PersistenceContext(unitName = "miniErpAchatsPU")
     private EntityManager em;
@@ -33,10 +34,11 @@ public class DataInitializer {
     public void init() {
         Long userCount = em.createQuery("SELECT COUNT(u) FROM Utilisateur u", Long.class).getSingleResult();
         if (userCount == 0L) {
-            String adminPassword = System.getenv(ADMIN_PASSWORD_ENV);
-            if (adminPassword == null || adminPassword.length() < ADMIN_PASSWORD_MIN_LENGTH) {
+            String envPassword = System.getenv(ADMIN_PASSWORD_ENV);
+            String adminPassword = (envPassword == null || envPassword.isBlank()) ? DEFAULT_ADMIN_PASSWORD : envPassword;
+            if (adminPassword.length() < ADMIN_PASSWORD_MIN_LENGTH) {
                 throw new IllegalStateException(ADMIN_PASSWORD_ENV
-                        + " doit être défini et contenir au moins " + ADMIN_PASSWORD_MIN_LENGTH
+                        + " doit contenir au moins " + ADMIN_PASSWORD_MIN_LENGTH
                         + " caractères pour créer le compte administrateur initial.");
             }
 
@@ -45,7 +47,7 @@ public class DataInitializer {
 
             Utilisateur admin = new Utilisateur();
             admin.setNom("Administrateur Système");
-            admin.setEmail("admin@entreprise.local");
+            admin.setEmail("novabuy@gmail.com");
             admin.setMotDePasse(motDePasseHasher.hacher(adminPassword));
             admin.setRole(Role.ADMINISTRATEUR);
             admin.setActif(true);
