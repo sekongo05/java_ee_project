@@ -1,9 +1,120 @@
 <ui:composition template="/WEB-INF/templates/layout.xhtml"
                 xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui">
+
     <ui:define name="title">Factures &amp; Règlements — Mini-ERP Achats</ui:define>
+
     <ui:define name="content">
         <h2>Facturation &amp; Rapprochement 3 Voies</h2>
-        <!-- TODO (Ashley) : Implémenter la saisie facture, traitement des écarts et règlement (F09, F10) -->
+
+        <p:growl id="messages" showDetail="true" life="5000"/>
+
+        <h:form id="formListe">
+            <p:commandButton value="Nouvelle facture" icon="pi pi-plus"
+                             actionListener="#{factureController.nouvelle}"
+                             update=":formSaisie" oncomplete="PF('dlgSaisie').show()"/>
+
+            <p:dataTable id="tabFactures" var="f" value="#{factureController.factures}"
+                         paginator="true" rows="10" emptyMessage="Aucune facture"
+                         style="margin-top:1rem">
+                <p:column headerText="N° facture"><h:outputText value="#{f.numeroFacture}"/></p:column>
+                <p:column headerText="Fournisseur"><h:outputText value="#{f.fournisseurNom}"/></p:column>
+                <p:column headerText="Commande"><h:outputText value="#{f.commandeNumero}"/></p:column>
+                <p:column headerText="Date"><h:outputText value="#{f.dateFacture}"/></p:column>
+                <p:column headerText="Montant TTC">
+                    <h:outputText value="#{f.montantTTC}">
+                        <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Écart">
+                    <h:outputText value="#{f.ecartMontant}">
+                        <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Rapprochement">
+                    <p:tag value="#{f.statutRapprochement}"
+                           severity="#{f.statutRapprochement eq 'CONFORME' ? 'success' : (f.statutRapprochement eq 'ECART' ? 'danger' : 'info')}"/>
+                </p:column>
+                <p:column headerText="Statut">
+                    <p:tag value="#{f.statut}" severity="#{f.statut eq 'PAYEE' ? 'success' : 'warning'}"/>
+                </p:column>
+                <p:column headerText="Actions" style="width:15rem">
+                    <p:commandButton value="Rapprocher" process="@this"
+                                     rendered="#{f.statut ne 'PAYEE'}"
+                                     action="#{factureController.rapprocher(f)}"
+                                     update=":formListe :messages"/>
+                    <p:commandButton value="Régler" process="@this"
+                                     rendered="#{f.statut ne 'PAYEE'}"
+                                     actionListener="#{factureController.preparerReglement(f)}"
+                                     update=":formReglement" oncomplete="PF('dlgReglement').show()"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <!-- F09 : saisie -->
+        <p:dialog header="Saisie facture" widgetVar="dlgSaisie" modal="true" resizable="false">
+            <h:form id="formSaisie">
+                <h:panelGrid columns="2" cellpadding="5">
+                    <p:outputLabel for="cmd" value="Commande"/>
+                    <p:selectOneMenu id="cmd" value="#{factureController.facture.commandeId}">
+                        <f:selectItem itemLabel="Choisir..." itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{factureController.commandes}" var="c"
+                                       itemLabel="#{c.numero}" itemValue="#{c.id}"/>
+                    </p:selectOneMenu>
+
+                    <p:outputLabel for="num" value="N° facture"/>
+                    <p:inputText id="num" value="#{factureController.facture.numeroFacture}"/>
+
+                    <p:outputLabel for="date" value="Date"/>
+                    <p:datePicker id="date" pattern="dd/MM/yyyy"
+                                  value="#{factureController.facture.dateFacture}"/>
+
+                    <p:outputLabel for="ht" value="Montant HT"/>
+                    <p:inputNumber id="ht" decimalPlaces="2"
+                                   value="#{factureController.facture.montantHT}"/>
+
+                    <p:outputLabel for="tva" value="Montant TVA"/>
+                    <p:inputNumber id="tva" decimalPlaces="2"
+                                   value="#{factureController.facture.montantTVA}"/>
+                </h:panelGrid>
+                <p:commandButton value="Enregistrer" icon="pi pi-check"
+                                 action="#{factureController.enregistrer}"
+                                 update=":formListe :formSaisie :messages"
+                                 oncomplete="if(!args.validationFailed) PF('dlgSaisie').hide()"/>
+            </h:form>
+        </p:dialog>
+
+        <!-- F10 : règlement et traitement de l'écart -->
+        <p:dialog header="Règlement" widgetVar="dlgReglement" modal="true" resizable="false">
+            <h:form id="formReglement">
+                <h:panelGrid columns="2" cellpadding="5">
+                    <h:outputText value="Facture"/>
+                    <h:outputText value="#{factureController.facture.numeroFacture}"/>
+
+                    <h:outputText value="Rapprochement"/>
+                    <h:outputText value="#{factureController.facture.statutRapprochement}"/>
+
+                    <p:outputLabel for="motif" value="Motif de l'écart"
+                                   rendered="#{factureController.facture.statutRapprochement eq 'ECART'}"/>
+                    <p:inputTextarea id="motif" value="#{factureController.facture.motifEcart}"
+                                     rendered="#{factureController.facture.statutRapprochement eq 'ECART'}"/>
+
+                    <p:outputLabel for="mode" value="Mode de règlement"/>
+                    <p:selectOneMenu id="mode" value="#{factureController.facture.modeReglement}">
+                        <f:selectItem itemLabel="Choisir..." itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="Virement" itemValue="VIREMENT"/>
+                        <f:selectItem itemLabel="Chèque" itemValue="CHEQUE"/>
+                        <f:selectItem itemLabel="Espèces" itemValue="ESPECES"/>
+                    </p:selectOneMenu>
+                </h:panelGrid>
+                <p:commandButton value="Valider le règlement" icon="pi pi-check"
+                                 action="#{factureController.regler}"
+                                 update=":formListe :formReglement :messages"
+                                 oncomplete="if(!args.validationFailed) PF('dlgReglement').hide()"/>
+            </h:form>
+        </p:dialog>
     </ui:define>
 </ui:composition>
